@@ -766,8 +766,12 @@ def configuration_summary(config_type, project_uuid):
             data_for_prob[x] = 0
         
         print(f'SUMMARY data for computing probability = {data_for_prob}')
-        prob = compute_probability(project_details, data_for_prob) 
-        prob_str = str(prob) + '%'
+        try:
+            prob = compute_probability(project_details, data_for_prob)
+            prob_str = str(prob) + '%'
+        except ValueError as e:
+            print(f'SUMMARY could not compute probability: {e}')
+            prob_str = f'N/A - {e}. Please complete the earlier settings pages.'
 
 
         return render_template("design/config_summary/summary.html", segment="configuration_summary", settings=settings,

@@ -16,6 +16,31 @@ _default_sigma0_2 =9.9856
 _default_L = 5
 _default_beta_sigma0_2 = 1.0 
 
+def _is_blank(value):
+    return value is None or (isinstance(value, str) and value.strip() == '')
+
+
+def _to_float(value, default):
+    """Parse a user-entered number; fall back to the default when it is blank."""
+    if _is_blank(value):
+        return float(default)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float(default)
+
+
+def _require_float(section, field, label):
+    """Parse a value that has no sensible default; raise a readable error if it is missing."""
+    value = section.get(field) if section else None
+    if _is_blank(value):
+        raise ValueError(f"missing value '{field}' for {label}")
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"invalid value '{value}' for '{field}' ({label})")
+
+
 # The dictionary will have the covariate name as the key and the value from the UI as the value
 def compute_probability(data, action_state_dict):
     # do something with the parameters_json
@@ -40,10 +65,12 @@ def compute_probability(data, action_state_dict):
     count=0
     for i in data['covariates']:
 
-        state_lower[count]=float(data['covariates'][i]['covariate_min_val'])
-        state_upper[count]=float(data['covariates'][i]['covariate_max_val'])
-        alpha0_mu.append( float(data['covariates'][i]['main_effect_prior_mean']) )
-        alpha0_std_Sigma.append( float(data['covariates'][i]['main_effect_prior_standard_deviation']) )
+        cov = data['covariates'][i]
+        cov_label = f"covariate '{cov.get('covariate_name', i)}'"
+        state_lower[count]=_require_float(cov, 'covariate_min_val', cov_label)
+        state_upper[count]=_require_float(cov, 'covariate_max_val', cov_label)
+        alpha0_mu.append( _to_float(cov.get('main_effect_prior_mean'), _default_mu) )
+        alpha0_std_Sigma.append( _to_float(cov.get('main_effect_prior_standard_deviation'), _default_sigma) )
 
         # Check if the mean and the std are default values
         if(alpha0_mu[-1]==_default_mu):
@@ -55,11 +82,11 @@ def compute_probability(data, action_state_dict):
         else:
             default_alpha_std_ind.append(0)
 
-        if(data['covariates'][i]['tailoring_variable']=='yes'):
+        if(cov.get('tailoring_variable')=='yes'):
             action_center_ind[count]=1
-            action_state_name.append(data['covariates'][i]['covariate_name'])
-            beta_mu.append( float(data['covariates'][i]['interaction_coefficient_prior_mean']) )
-            beta_std_Sigma.append( float(data['covariates'][i]['interaction_coefficient_prior_standard_deviation']) )
+            action_state_name.append(cov['covariate_name'])
+            beta_mu.append( _to_float(cov.get('interaction_coefficient_prior_mean'), _default_mu) )
+            beta_std_Sigma.append( _to_float(cov.get('interaction_coefficient_prior_standard_deviation'), _default_sigma) )
 
             # Check if the mean and the std are default values
             if(beta_mu[-1]==_default_mu):
@@ -77,9 +104,11 @@ def compute_probability(data, action_state_dict):
 
     ### TO-DO's
 
-    L=float(data['model_settings']['error_degree_of_freedom'])
+    model_settings = data.get('model_settings') or {}
+    # Blank degrees of freedom falls back to the default L (init_theta also resets L < 3 to the default)
+    L=_to_float(model_settings.get('error_degree_of_freedom'), _default_L)
     # Need to check if var_error is the default. If yes, then set it to zero.
-    std_var_error=float(data['model_settings']['error_scale'])
+    std_var_error=_to_float(model_settings.get('error_scale'), _default_sigma)
     if(std_var_error==3.16):
         var_error=0
     else:
@@ -87,11 +116,11 @@ def compute_probability(data, action_state_dict):
 
     ###
 
-    reward_lower=float(data['model_settings']['min_proximal_outcome'])
-    reward_upper=float(data['model_settings']['max_proximal_outcome'])
+    reward_lower=_require_float(model_settings, 'min_proximal_outcome', 'the proximal outcome')
+    reward_upper=_require_float(model_settings, 'max_proximal_outcome', 'the proximal outcome')
 
-    alpha0_mu.append( float(data['model_settings']['intercept_prior_mean']) )
-    alpha0_std_Sigma.append( float(data['model_settings']['intercept_prior_standard_deviation']) )
+    alpha0_mu.append( _to_float(model_settings.get('intercept_prior_mean'), _default_mu) )
+    alpha0_std_Sigma.append( _to_float(model_settings.get('intercept_prior_standard_deviation'), _default_sigma) )
 
     if(alpha0_mu[-1]==_default_mu):
         default_alpha_ind.append(1)
@@ -102,8 +131,8 @@ def compute_probability(data, action_state_dict):
     else:
         default_alpha_std_ind.append(0)
 
-    beta_mu.append( float(data['model_settings']['treatment_prior_mean']) )
-    beta_std_Sigma.append( float(data['model_settings']['treatment_prior_standard_deviation']) )
+    beta_mu.append( _to_float(model_settings.get('treatment_prior_mean'), _default_mu) )
+    beta_std_Sigma.append( _to_float(model_settings.get('treatment_prior_standard_deviation'), _default_sigma) )
 
     if(beta_mu[-1]==_default_mu):
         default_beta_ind.append(1)
@@ -125,8 +154,9 @@ def compute_probability(data, action_state_dict):
     beta_std_Sigma=np.array(beta_std_Sigma)
 
     # Set up parameters in the intervention settings
-    lower_clip=float(data['intervention_settings']['intervention_probability_lower_bound'])
-    upper_clip=float(data['intervention_settings']['intervention_probability_upper_bound'])
+    intervention_settings = data.get('intervention_settings') or {}
+    lower_clip=_require_float(intervention_settings, 'intervention_probability_lower_bound', 'the intervention probability')
+    upper_clip=_require_float(intervention_settings, 'intervention_probability_upper_bound', 'the intervention probability')
 
     # Here is the list of parameters we need:
     # default_alpha_ind, alpha0_mu, alpha0_std_Sigma, default_beta_ind, beta_mu, beta_std_Sigma, L, var_error, action_center_ind
