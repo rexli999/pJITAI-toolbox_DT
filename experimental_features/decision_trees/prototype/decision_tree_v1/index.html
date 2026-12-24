@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Decision Tree Prototype v1</title>
-<link rel="stylesheet" href="decision_tree.css">
+<link rel="stylesheet" href="../../../../apps/static/assets/css/decision_tree.css">
 <style>
   /* Page chrome that mimics the toolbox layout; not part of the component */
   :root { --page-bg: #f4f7fa; --card-bg: #ffffff; --card-text: #3f4d67; --muted: #888; }
@@ -100,16 +100,17 @@
   </aside>
 </div>
 
-<script src="vendor/cytoscape.min.js"></script>
-<script src="vendor/dagre.min.js"></script>
-<script src="vendor/cytoscape-dagre.js"></script>
-<script src="trees.js"></script>
-<script src="decision_tree.js"></script>
+<script src="../../../../apps/static/assets/plugins/cytoscape/cytoscape.min.js"></script>
+<script src="../../../../apps/static/assets/plugins/cytoscape/dagre.min.js"></script>
+<script src="../../../../apps/static/assets/plugins/cytoscape/cytoscape-dagre.js"></script>
+<script src="../../../../apps/static/assets/js/decision_trees_data.js"></script>
+<script src="../../../../apps/static/assets/js/decision_tree.js"></script>
 <script>
   (function () {
     var TITLES = {
       standardized_proximal_outcome: 'Proximal Outcome Attribute',
-      covariates: 'Covariates Define',
+      covariates: 'Covariates',
+      covariate_define: 'Covariates Define',
       intercept: 'Intercept',
       covariate_main_effect: 'Covariates Main Effect',
       main_treatment_effect: 'Main Treatment Effect',

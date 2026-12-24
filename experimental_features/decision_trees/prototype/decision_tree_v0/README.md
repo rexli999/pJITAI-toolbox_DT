@@ -13,7 +13,7 @@ Open `index.html` in a browser by double-clicking it.
 1. Edit `decision_trees.csv`. If you use Excel, save it as "CSV UTF-8".
 2. Regenerate the data and the single-file version. Run this from this folder:
    ```
-   python3 ../../scripts/csv_to_trees.py decision_trees.csv --js trees.js \
+   python3 ../../csv_to_trees.py decision_trees.csv --js trees.js \
        --single-file decision_tree_prototype.html --template index.html
    ```
    The script validates every tree first. If anything is wrong, it prints the CSV row numbers and writes nothing.

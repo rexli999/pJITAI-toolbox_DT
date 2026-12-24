@@ -97,6 +97,8 @@
                 The original HeartSteps implementation did not standardize the proximal outcome. However, in order to standardize the proximal outcome for HeartSteps for this illustration, we can use the rough rule of thumb: the average value of the (transformed) proximal outcome is roughly the center of this range (use (8.0-(-0.7))/2=4.4)  and the standard deviation is roughly the length of the range divided by 4 (use (8.0-(-0.7))/4=2.2). Using those values, the minimum and maximum value for the standardized proximal outcome for HeartSteps will be -2.3 (use (-0.7 - 4.4)/2.2)  and 1.7 (use (8.0 - 4.4)/2.2) respectively.
                 {% endset %}
                 {% include 'includes/resources.html' %}
+                {% set dt_page = "standardized_proximal_outcome" %}
+                {% include 'includes/decision_tree.html' %}
             </div>
         </div>
     </div>

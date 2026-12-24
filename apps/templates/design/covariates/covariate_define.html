@@ -163,6 +163,8 @@ $(document).ready(function(){
                 Non-tailoring covariates are included in the algorithm primarily to reduce statistical noise. For example, you might provide the “previous 30 minute step count” as a covariate, based on the assumption that activity just before a decision point will correlate with the proximal outcome of step count after the decision point, regardless of whether the high-intensity option was chosen or not. 
                 {% endset %}
                 {% include 'includes/resources.html' %}
+                {% set dt_page = "covariate_define" %}
+                {% include 'includes/decision_tree.html' %}
             </div>
         </div>
     </div>

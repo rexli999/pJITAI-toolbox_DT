@@ -1,0 +1,65 @@
+{# Interactive decision tree for a Model Settings page.
+   Usage: {% set dt_page = "intercept" %}{% set dt_title = "Heading" %}{% include 'includes/decision_tree.html' %}
+   dt_title is optional (default "Decision guide").
+   Content comes from window.TREES (decision_trees_data.js), generated from the CSV by
+   experimental_features/decision_trees/csv_to_trees.py. If the page has no tree, the card stays hidden.
+   Collapsible like the other Resources cards and closed at first; the diagram is drawn when
+   the card is first opened, because Cytoscape can't lay out inside a closed <details>. #}
+<link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/decision_tree.css">
+<div class="row" id="dt-section" hidden>
+  <div class="col-sm-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="col-lg-12">
+          <details id="dt-details">
+            <summary class="resources-summary">{{ dt_title or "Decision guide" }}</summary>
+            <div class="dt-wrap" style="margin-top: 12px;">
+              <div class="dt-canvas-col">
+                <div class="dt-toolbar">
+                  <button type="button" class="dt-btn dt-btn-secondary" id="dt-reset">Reset</button>
+                  <button type="button" class="dt-btn dt-btn-secondary" id="dt-fit">Fit</button>
+                  <button type="button" class="dt-btn dt-btn-secondary" id="dt-zoom-in" aria-label="Zoom in">+</button>
+                  <button type="button" class="dt-btn dt-btn-secondary" id="dt-zoom-out" aria-label="Zoom out">−</button>
+                  <div class="dt-legend">
+                    <span class="dt-legend-decision">Decision</span>
+                    <span class="dt-legend-instruction">Step</span>
+                  </div>
+                </div>
+                <div class="dt-canvas" id="dt-canvas" role="img" aria-label="Decision tree diagram"></div>
+              </div>
+              <aside class="dt-detail" id="dt-detail" aria-live="polite"></aside>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{{ config.ASSETS_ROOT }}/plugins/cytoscape/cytoscape.min.js"></script>
+<script src="{{ config.ASSETS_ROOT }}/plugins/cytoscape/dagre.min.js"></script>
+<script src="{{ config.ASSETS_ROOT }}/plugins/cytoscape/cytoscape-dagre.js"></script>
+<script src="{{ config.ASSETS_ROOT }}/js/decision_trees_data.js"></script>
+<script src="{{ config.ASSETS_ROOT }}/js/decision_tree.js"></script>
+<script>
+  (function () {
+    var tree = (window.TREES || {})[{{ dt_page|tojson }}];
+    if (!tree || typeof renderDecisionTree !== 'function') return;
+    document.getElementById('dt-section').hidden = false;
+    var details = document.getElementById('dt-details');
+    var dt;
+    // Draw on first open (the canvas has no size while the card is closed)
+    details.addEventListener('toggle', function () {
+      if (!details.open) return;
+      if (!dt) {
+        dt = renderDecisionTree(document.getElementById('dt-canvas'), tree,
+                                document.getElementById('dt-detail'));
+      } else {
+        dt.refresh();
+      }
+    });
+    document.getElementById('dt-reset').onclick = function () { dt.reset(); };
+    document.getElementById('dt-fit').onclick = function () { dt.fit(); };
+    document.getElementById('dt-zoom-in').onclick = function () { dt.zoomBy(1.2); };
+    document.getElementById('dt-zoom-out').onclick = function () { dt.zoomBy(1 / 1.2); };
+  })();
+</script>

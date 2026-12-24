@@ -6,5 +6,7 @@ __pycache__
 /.idea/
 .venv/
 *.csv
+# Decision tree content is CSV and must be committed
+!experimental_features/decision_trees/trees/*.csv
 .DS_Store
 .env

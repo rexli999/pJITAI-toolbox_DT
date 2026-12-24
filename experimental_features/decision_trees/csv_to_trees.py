@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
-"""Convert the decision-tree CSV into the data used by the decision tree UI.
+"""Convert the decision-tree CSVs into the data used by the decision tree UI.
 
 Every page's tree is validated first. The script exits with status 1 if any
-page has errors, so a typo in the CSV never reaches the UI.
+page has errors, so a typo in a CSV never reaches the UI.
 
-Usage:
-    python scripts/csv_to_trees.py decision_trees.csv --js trees.js
-    python scripts/csv_to_trees.py decision_trees.csv --js trees.js \\
+Each page has its own CSV in trees/, named after the page key that its template
+passes as dt_page (e.g. trees/intercept.csv). A header-only CSV means "no tree yet".
+
+Usage, from the repo root. With no arguments it reads trees/ and writes both the
+app's data file and the shareable single-file prototype:
+    python3 experimental_features/decision_trees/csv_to_trees.py
+
+Or name the sources and outputs yourself. A source may be a folder of per-page
+CSVs, or one CSV with a 'page' column (the older format, still used by v0):
+    python3 csv_to_trees.py decision_trees.csv --js trees.js \\
         --single-file decision_tree_prototype.html --template index.html
+
+The data file is what the Toolbox app loads (apps/templates/includes/decision_tree.html).
 """
 import argparse
 import csv
@@ -17,7 +26,15 @@ import re
 import sys
 from collections import OrderedDict
 
-REQUIRED_COLUMNS = ["page", "id", "kind", "from", "to", "label", "detail"]
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+TREES_DIR = os.path.join(HERE, "trees")
+DEFAULT_JS = os.path.join(REPO, "apps", "static", "assets", "js", "decision_trees_data.js")
+PROTOTYPE_DIR = os.path.join(HERE, "prototype", "decision_tree_v1")
+DEFAULT_TEMPLATE = os.path.join(PROTOTYPE_DIR, "index.html")
+DEFAULT_SINGLE_FILE = os.path.join(PROTOTYPE_DIR, "decision_tree_prototype.html")
+# 'page' is needed only in a CSV that holds several pages; 'order' and 'tone' are optional
+REQUIRED_COLUMNS = ["id", "kind", "from", "to", "label", "detail"]
 NODE_KINDS = ("decision", "instruction")
 EDGE_KIND = "edge"
 EDGE_TONES = ("green", "orange")   # optional 'tone' column: tints an option and its arrow label
@@ -25,6 +42,8 @@ ALLOWED_TAGS = {"a", "b", "strong", "i", "em", "sub", "sup", "ul", "ol", "li", "
 MAX_NODE_LABEL = 60
 MAX_EDGE_LABEL = 40
 TAG_RE = re.compile(r"</?\s*([a-zA-Z][a-zA-Z0-9]*)")
+# Script names that --single-file replaces with freshly generated data (v0 uses trees.js)
+DATA_FILES = ("trees.js", "decision_trees_data.js")
 SCRIPT_RE = re.compile(r'<script src="([^"]+)"></script>')
 LINK_RE = re.compile(r'<link rel="stylesheet" href="([^"]+)">')
 BULLET_RE = re.compile(r"^\s*[-*]\s+(.*)")
@@ -79,22 +98,59 @@ def markdown_to_html(text):
     return "".join("<p>%s</p>" % html if is_text else html for is_text, html in segments)
 
 
-def load_rows(csv_path):
+def load_rows(csv_path, page=None):
+    """Read one CSV. Returns (rows, errors).
+
+    page: the page key for every row (a per-page CSV). If it is None, each row
+    takes its page from the 'page' column.
+    """
+    name = os.path.basename(csv_path)
+    errors = []
     # utf-8-sig strips the byte-order mark that Excel adds to "CSV UTF-8" exports
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         columns = [c.strip() for c in (reader.fieldnames or [])]
         missing = [c for c in REQUIRED_COLUMNS if c not in columns]
+        if page is None and "page" not in columns:
+            missing.insert(0, "page")
         if missing:
-            sys.exit("CSV is missing column(s): %s" % ", ".join(missing))
+            return [], ["%s: missing column(s): %s" % (name, ", ".join(missing))]
         rows = []
         # Row numbers match the spreadsheet (header is row 1)
         for row_no, row in enumerate(reader, start=2):
             clean = {k.strip(): (v or "").strip() for k, v in row.items() if k}
-            if any(clean.values()):
-                clean["_where"] = "row %d" % row_no
-                rows.append(clean)
-    return rows
+            if not any(clean.values()):
+                continue
+            clean["_where"] = "%s row %d" % (name, row_no)
+            if page is not None:
+                if clean.get("page") and clean["page"] != page:
+                    errors.append("%s: 'page' is %r, but this file is for %r (leave 'page' blank)"
+                                  % (clean["_where"], clean["page"], page))
+                clean["page"] = page
+            rows.append(clean)
+    return rows, errors
+
+
+def load_sources(paths):
+    """Read CSV files and folders of per-page CSVs. Returns (rows, errors, empty_pages)."""
+    rows, errors, empty = [], [], []
+    for path in paths:
+        if os.path.isdir(path):
+            files = sorted(f for f in os.listdir(path) if f.lower().endswith(".csv"))
+            if not files:
+                errors.append("%s: no .csv files" % path)
+            for f in files:
+                page = os.path.splitext(f)[0]
+                file_rows, file_errors = load_rows(os.path.join(path, f), page)
+                rows += file_rows
+                errors += file_errors
+                if not file_rows and not file_errors:
+                    empty.append(page)
+        else:
+            file_rows, file_errors = load_rows(path)
+            rows += file_rows
+            errors += file_errors
+    return rows, errors, empty
 
 
 def build_trees(rows):
@@ -229,7 +285,7 @@ def validate_tree(tree):
 def to_js(trees):
     # Escaping "</" keeps the data safe to inline inside a <script> tag
     data = json.dumps(trees, ensure_ascii=False, indent=2).replace("</", "<\\/")
-    return ("// Generated by scripts/csv_to_trees.py. Edit the CSV, not this file.\n"
+    return ("// Generated by experimental_features/decision_trees/csv_to_trees.py. Edit the CSV, not this file.\n"
             "window.TREES = %s;\n" % data)
 
 
@@ -243,7 +299,7 @@ def build_single_file(template_path, trees_js):
 
     def inline_script(m):
         src = m.group(1)
-        code = trees_js if os.path.basename(src) == "trees.js" else read(src)
+        code = trees_js if os.path.basename(src) in DATA_FILES else read(src)
         return "<script>\n%s\n</script>" % code.replace("</script", "<\\/script")
 
     def inline_style(m):
@@ -263,16 +319,25 @@ def write(path, text):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("csv", help="decision-tree CSV")
+    parser.add_argument("sources", nargs="*",
+                        help="CSV files or folders of per-page CSVs (default: trees/, and the "
+                             "standard --js, --single-file and --template paths)")
     parser.add_argument("--js", help="write window.TREES = {...} to this .js file")
     parser.add_argument("--json", help="write the trees as JSON to this file")
     parser.add_argument("--single-file", help="write a self-contained HTML page to this file")
     parser.add_argument("--template", help="HTML page to inline for --single-file")
     args = parser.parse_args()
+    if not args.sources:
+        args.sources = [TREES_DIR]
+        args.js = args.js or DEFAULT_JS
+        if not args.single_file:
+            args.single_file, args.template = DEFAULT_SINGLE_FILE, DEFAULT_TEMPLATE
     if args.single_file and not args.template:
         parser.error("--single-file needs --template")
 
-    trees, errors, warnings = build_trees(load_rows(args.csv))
+    rows, errors, empty = load_sources(args.sources)
+    trees, tree_errors, warnings = build_trees(rows)
+    errors += tree_errors
     for w in warnings:
         print("warning: %s" % w)
     if errors:
@@ -281,6 +346,8 @@ def main():
         sys.exit(1)
     for page, tree in trees.items():
         print("%s: %d nodes, %d edges" % (page, len(tree["nodes"]), len(tree["edges"])))
+    for page in empty:
+        print("%s: no tree yet" % page)
 
     trees_js = to_js(trees)
     if args.js:
