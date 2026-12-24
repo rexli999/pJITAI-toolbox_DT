@@ -15,7 +15,13 @@ Since 2026-12-24 the component's code lives **in the app** (`apps/static/assets/
 
 1. Edit the page's CSV in `experimental_features/decision_trees/trees/`, e.g. `intercept.csv`. The file name is the page key, so there is no `page` column; a file with only the header row means "no tree yet". If you use Excel, save it as "CSV UTF-8".
    On an edge row, the optional `tone` column (`green` or `orange`) lightly tints that option card and its arrow label,
-   so readers can match the two.
+   so readers can match the two. On a box row, `tone` = `optional` marks an optional step: the box gets a dashed
+   outline and its side panel says "Optional step".
+   A decision (hexagon) is a choice: its arrows are options, and each needs a `label`. A step (box) may
+   have several arrows too. Leave all of them unlabelled to mean "do each of these" (e.g. set two
+   parameters), or label all of them to mean "cases: follow the one that applies". A mix is an error.
+   Boxes size to their text, so a line break inside a `label` cell sets where the label wraps.
+   Boxes of the same kind under the same decision (its options) all take the widest one's width.
    Format `detail` cells with Markdown: a blank line starts a new paragraph, `- ` starts a bullet,
    `**bold**`, `*italic*`, `[link text](https://…)`, and `α~0~` / `σ^2^` for subscript and superscript.
 2. Regenerate the data and the single-file version. Run this from the repo root:

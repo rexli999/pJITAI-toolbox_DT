@@ -1,0 +1,86 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Model - Intervention Cost {% endblock %}
+
+<!-- Specific CSS goes HERE -->
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+
+<!-- [ Main Content ] start -->
+<div class="grid-container">
+    <div class="pcoded-main-container">
+        <div class="pcoded-wrapper">
+            <div class="pcoded-content">
+                <div class="pcoded-inner-content">
+                    <div class="main-body">
+                        <div class="page-wrapper">
+                            <!-- [ Main Content ] start -->
+                            <form>
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h3>Model Settings / Intervention Cost</h3>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <div class="form-group">
+                                                    <label class="form-control-label" for="intervention_cost">Intervention Cost</label>
+                                                    <input {% if project_status == 1 %}readonly{% endif %} type="number" step="0.01" min="0"
+                                                        value="{{settings.intervention_cost}}"
+                                                        id="intervention_cost" name="intervention_cost"
+                                                        class="form-control" placeholder="The intervention cost" required>
+                                                </div>
+                                                <div class="center-buttons">
+                                                    <a href="/covariates/settings/covariate_interaction_effect/{{project_uuid}}"
+                                                    class="btn btn-outline-primary" role="button">&lt; Back</a>
+
+                                                    <button style="margin-left: 3px;" type="submit" type="button"
+                                                            formaction="/model/settings/main_error/{{project_uuid}}"
+                                                            formmethod="post" class="btn btn-primary">Next &gt;
+                                                    </button>
+                                                </div>
+                                                <div class="form-group">
+                                                    Last save time: {{modified_on.strftime('%b %d %Y %I:%M %p')}} UTC
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {# Placeholder Resources text: replace with the real content #}
+                {% set block1="Y" %}
+                {% set block1_title=["Intervention Cost"] %}
+                {% set block1_text=["Placeholder: what the intervention cost means and what to enter here."] %}
+                {% set block2="Y" %}
+                {% set block2_title="Placeholder discussion" %}
+                {% set block2_text %}
+                Placeholder: a worked example, such as HeartSteps, will go here.
+                {% endset %}
+                {% include 'includes/resources.html' %}
+                {% set dt_page = "intervention_cost" %}
+                {% set dt_title = "How to set the intervention cost?" %}
+                {% include 'includes/decision_tree.html' %}
+            </div>
+        </div>
+    </div>
+    {% include 'includes/comments.html' %}
+</div>
+<!-- [ Main Content ] end -->
+
+{% endblock content %}
+
+<!-- Specific Page JS goes HERE  -->
+{% block javascripts %}{% endblock javascripts %}

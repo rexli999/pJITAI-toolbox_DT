@@ -122,6 +122,10 @@ body.dark {
   border: 1px solid;
 }
 
+.dt-kind-optional {
+  border-style: dashed;
+}
+
 .dt-kind-decision {
   background: var(--dt-decision-bg);
   border-color: var(--dt-decision-border);

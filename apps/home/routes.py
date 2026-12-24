@@ -471,9 +471,12 @@ def model_settings(setting_type, project_uuid):
     elif setting_type == "main_treatment_effect":
         page_name = "model_main_treatment_effect"
         page_name_log = "covariate_main_effect"
+    elif setting_type == "intervention_cost":
+        page_name = "model_intervention_cost"
+        page_name_log = "covariate_interaction_effect"
     elif setting_type == "main_error":
         page_name = "model_main_error"
-        page_name_log = "covariate_interaction_effect"
+        page_name_log = "model_intervention_cost"
     elif setting_type == "summary":
         page_name = "model_summary"
         page_name_log = "model_main_error"
@@ -491,13 +494,21 @@ def model_settings(setting_type, project_uuid):
                 if project_details.get("covariates"):
                     all_covariates = project_details.get("covariates")
                     add_project_logs(project_uuid=project_uuid, created_by=user_id, details=all_covariates, page_name=page_name_log, timestamp=timestamp)
-        if setting_type == "main_treatment_effect" or setting_type=="main_error": # update covariate main effect, cov interaction effect here
-           for k, v in request.form.to_dict().items():
-               cov_id = k.split("_")[-1]
-               k_new_name = k.rsplit("_", 1)[0]
-               update_covariates_settings(data={k_new_name: v}, project_details_obj=project_details_obj, cov_id=cov_id)
-        else:
-            update_model_settings(request.form.to_dict(), project_details_obj)
+        # The covariate main effect and interaction effect forms post here too, with one
+        # field per covariate named <field>_<covariate id>. Sort fields by name, not by which
+        # page was posted to: a field is a covariate field only if its suffix is an existing
+        # covariate's id, and everything else is a model setting. So a form loaded before a
+        # page-order change still saves correctly and can never create a bogus covariate.
+        existing_covs = project_details.get("covariates") or {}
+        model_fields = {}
+        for k, v in request.form.to_dict().items():
+            k_new_name, _, cov_id = k.rpartition("_")
+            if cov_id in existing_covs:
+                update_covariates_settings(data={k_new_name: v}, project_details_obj=project_details_obj, cov_id=cov_id)
+            else:
+                model_fields[k] = v
+        if model_fields:
+            update_model_settings(model_fields, project_details_obj)
         project_details, project_details_obj = get_project_details(project_uuid, user_id)
 
     project_status = 0
@@ -557,6 +568,12 @@ def model_settings(setting_type, project_uuid):
                                all_covariates=all_covs, formula=formula,
                                tailoring_covariates=tailoring_covariates, all_covariates_count=len(all_covariates), 
                                tailoring_covariates_count=len(tailoring_covariates), comments_for_that_page=comments_for_that_page, all_comments=all_comments, user=user, page_name=page_name, full_url=full_url)
+    elif setting_type == "intervention_cost":
+        return render_template("design/model/intervention_cost.html", project_status=project_status,
+                               segment="model_intervention_cost", all_menus=all_menus, menu_number=15,
+                               project_name=project_name, modified_on=modified_on, settings=model_settings,
+                               project_uuid=project_uuid, comments_for_that_page=comments_for_that_page,
+                               all_comments=all_comments, user=user, page_name=page_name, full_url=full_url)
     elif setting_type == "summary":
         all_covariates = dict(sorted(project_details.get("covariates").items(), key=lambda item: item[1].get("created_on", ""), reverse=False))
         return render_template("design/model/summary.html", segment="model_summary", all_menus=all_menus,

@@ -38,6 +38,7 @@ REQUIRED_COLUMNS = ["id", "kind", "from", "to", "label", "detail"]
 NODE_KINDS = ("decision", "instruction")
 EDGE_KIND = "edge"
 EDGE_TONES = ("green", "orange")   # optional 'tone' column: tints an option and its arrow label
+NODE_TONES = ("optional",)   # 'tone' on a box: 'optional' draws it with a dashed outline
 ALLOWED_TAGS = {"a", "b", "strong", "i", "em", "sub", "sup", "ul", "ol", "li", "br", "p", "code"}
 MAX_NODE_LABEL = 60
 MAX_EDGE_LABEL = 40
@@ -165,8 +166,15 @@ def build_trees(rows):
         tree = pages.setdefault(row["page"], {"nodes": [], "edges": []})
         kind = row["kind"].lower()
         if kind in NODE_KINDS:
-            tree["nodes"].append({"id": row["id"], "kind": kind, "label": row["label"],
-                                  "detail": markdown_to_html(row["detail"]), "_where": where})
+            node = {"id": row["id"], "kind": kind, "label": row["label"],
+                    "detail": markdown_to_html(row["detail"]), "_where": where}
+            tone = row.get("tone", "").lower()
+            if tone in NODE_TONES:
+                node["tone"] = tone
+            elif tone:
+                errors.append("%s: 'tone' on a box must be %s or empty (got %r)"
+                              % (where, " or ".join(NODE_TONES), row["tone"]))
+            tree["nodes"].append(node)
         elif kind == EDGE_KIND:
             order = None
             if row.get("order"):
@@ -217,6 +225,7 @@ def validate_tree(tree):
                             % (n["_where"], len(n["label"]), MAX_NODE_LABEL))
 
     children = {nid: [] for nid in nodes}
+    labelled = {nid: set() for nid in nodes}   # node id -> {whether each outgoing edge has a label}
     has_parent = set()
     edge_ids = set()
     for e in tree["edges"]:
@@ -235,6 +244,7 @@ def validate_tree(tree):
             errors.append("%s: edge points from %r to itself" % (e["_where"], e["from"]))
             continue
         children[e["from"]].append(e["to"])
+        labelled[e["from"]].add(bool(e["label"]))
         has_parent.add(e["to"])
         if nodes[e["from"]]["kind"] == "decision" and not e["label"]:
             errors.append("%s: edges leaving a decision need a 'label'" % e["_where"])
@@ -248,14 +258,17 @@ def validate_tree(tree):
             errors.append("%s: 'detail' uses HTML tag(s) not allowed: %s"
                           % (item["_where"], ", ".join(bad)))
 
+    # A step (instruction) may have several outgoing edges: all unlabelled means
+    # "do each of these", all labelled means "cases: follow the one that applies".
+    # A mix would be ambiguous, so it is an error.
     for nid, n in nodes.items():
         out = len(children[nid])
         if n["kind"] == "decision" and out < 2:
             errors.append("%s: decision %r needs at least 2 outgoing edges (has %d)"
                           % (n["_where"], nid, out))
-        if n["kind"] == "instruction" and out > 1:
-            errors.append("%s: instruction %r can have at most 1 outgoing edge (has %d)"
-                          % (n["_where"], nid, out))
+        if n["kind"] == "instruction" and len(labelled[nid]) > 1:
+            errors.append("%s: instruction %r has some labelled and some unlabelled outgoing "
+                          "edges; label all of them (cases) or none (do each)" % (n["_where"], nid))
 
     roots = [nid for nid in nodes if nid not in has_parent]
     if len(roots) != 1:

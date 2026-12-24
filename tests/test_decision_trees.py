@@ -104,10 +104,31 @@ def test_header_only_csv_means_no_tree_yet(tmp_path):
     (GOOD_ROWS.replace("start,decision,,,Start?,,", "start,decision,,,Start?,<script>x</script>,"),
      "HTML tag(s) not allowed"),
     (GOOD_ROWS.replace("yes,instruction", "yes,step"), "kind must be"),
+    (GOOD_ROWS.replace("Do this,,,", "Do this,,,maybe"), "'tone' on a box must be"),
+    (GOOD_ROWS + "a,instruction,,,A,,,\nb,instruction,,,B,,,\n"
+     ",edge,yes,a,If so,,1,\n,edge,yes,b,,,2,\n", "some labelled and some unlabelled"),
 ])
 def test_broken_fixture_fails(tmp_path, rows, expected):
     _, errors, _ = load([write(tmp_path, "broken.csv", HEADER + rows)])
     assert any(expected in e for e in errors), errors
+
+
+@pytest.mark.parametrize("labels", [("", ""), ("If so", "If not")])
+def test_step_may_fan_out(tmp_path, labels):
+    """A step's arrows may all be unlabelled (do each) or all labelled (cases)."""
+    rows = (GOOD_ROWS + "a,instruction,,,A,,,\nb,instruction,,,B,,,\n"
+            ",edge,yes,a,%s,,1,\n,edge,yes,b,%s,,2,\n" % labels)
+    trees, errors, _ = load([write(tmp_path, "fan.csv", HEADER + rows)])
+    assert errors == []
+    assert [e["to"] for e in trees["fan"]["edges"] if e["from"] == "yes"] == ["a", "b"]
+
+
+def test_optional_tone_on_a_box_is_kept(tmp_path):
+    rows = GOOD_ROWS.replace("Do this,,,", "Do this,,,optional")
+    trees, errors, _ = load([write(tmp_path, "opt.csv", HEADER + rows)])
+    assert errors == []
+    tones = {n["id"]: n.get("tone") for n in trees["opt"]["nodes"]}
+    assert tones == {"start": None, "yes": "optional", "no": None}
 
 
 def test_page_column_must_match_file_name(tmp_path):

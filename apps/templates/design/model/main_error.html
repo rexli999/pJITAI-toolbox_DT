@@ -70,7 +70,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="center-buttons">
-                                                    <a href="/covariates/settings/covariate_interaction_effect/{{project_uuid}}"
+                                                    <a href="/model/settings/intervention_cost/{{project_uuid}}"
                                                     class="btn btn-outline-primary" role="button">Back</a>
                                                     <button style="margin-left: 3px;" type="submit" type="button"
                                                             formaction="/model/settings/summary/{{project_uuid}}"
@@ -116,7 +116,7 @@
                 </ul>
                 {% endset %}
                 {% include 'includes/resources.html' %}
-                {% set dt_page = "main_error" %}
+                {% set dt_page = "error_variance" %}
                 {% set dt_title = "How to set prior values?" %}
                 {% include 'includes/decision_tree.html' %}
             </div>

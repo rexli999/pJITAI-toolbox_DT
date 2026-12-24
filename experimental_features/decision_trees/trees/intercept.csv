@@ -1,35 +1,47 @@
-id,kind,from,to,label,detail,order,tone
-start,decision,,,Variables standardization,"Have all covariates and the proximal outcome been approximately standardized so that each variable has a mean close to 0 and a standard deviation close to 1?
+page,id,kind,from,to,label,detail,order,tone
+intercept,start,decision,,,Variables standardization,"Have all covariates and the proximal outcome been approximately standardized so that each continuous variable has a mean close to 0 and a standard deviation close to 1?
+ 
 
-**Note:** once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.",,
-method_choice,decision,,,Method Determination,"There are two ways to set the prior for the intercept, α~0~. They differ in how much work they take and how closely the prior is tailored to your own intervention design.",,
-stop,instruction,,,Stop 😵,"Standardize your data before setting priors.
-
-Apply z-score standardization to each continuous **covariate** and continuous **proximal outcome**: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.
+ **Note:** once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.",,
+intercept,method_choice,decision,,,Method Determination,"There are two ways to set the prior for the intercept, α~0~. They differ in how much work they take and how closely the prior is tailored to your own intervention design.",,
+intercept,stop,instruction,,,Stop 😵,"Standardize your data before setting priors.
+ 
+ Apply z-score standardization to each continuous **covariate** and continuous **proximal outcome**: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.
+ 
+ For ordinal covariates, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.
 
 Binary variables do not need to be standardized and can remain coded as 0 and 1.
 
 Once standardization is complete, return to this page to set your priors.",,
-simple,decision,,,Strength of Prior,"The strength of prior determines how soon the accruing data determine which intervention option is delivered. A **smaller** Prior Standard Deviation gives more weight to prior knowledge derived from the MRT, so intervention decisions will change more cautiously. This may be appropriate when you have strong confidence in the prior knowledge. Conversely, a **larger** Prior Standard Deviation allows the algorithm to personalize intervention decisions more quickly based on each participant's data, but may make these decisions more sensitive to noise, especially early in the intervention.
+intercept,simple,decision,,,Strength of Prior,"The strength of prior determines how soon the accruing data determine which intervention option is delivered. A **smaller** Prior Standard Deviation gives more weight to prior knowledge derived from the MRT, so intervention decisions will change more cautiously. This may be appropriate when you have strong confidence in the prior knowledge. Conversely, a **larger** Prior Standard Deviation allows the algorithm to personalize intervention decisions more quickly based on each participant's data, but may make these decisions more sensitive to noise, especially early in the intervention.
+ 
 
-If you are unsure what value to choose, a **weakly informative prior** might be a reasonable starting point. This choice of prior standard deviation is viewed as flexible enough to let the data speak for itself while providing robustness to errors when the amount of data is small.
+ If you are unsure what value to choose, a **generic weakly informative prior** might be a reasonable starting point. This choice of prior standard deviation is viewed as flexible enough to let the data speak for itself while providing robustness to errors when the amount of data is small.
+ 
 
-For more detailed guidance, see the [Stan Prior Choice Recommendations](https://github.com/stan-dev/stan/wiki/prior-choice-recommendations).",,
-complex,instruction,,,Fit participant-specific regression models using MRT data,"To obtain prior means and standard deviations, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use [ridge regression](https://en.wikipedia.org/wiki/Ridge_regression). The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.
+ For more detailed guidance, see the [Stan Prior Choice Recommendations](https://github.com/stan-dev/stan/wiki/prior-choice-recommendations).",,
+intercept,complex,instruction,,,Fit participant-specific regression models using MRT data,"To obtain prior means and standard deviations, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use [ridge regression](https://en.wikipedia.org/wiki/Ridge_regression). The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.
+ 
 
-For a step-by-step walkthrough, see the [code tutorial on fitting person-specific regression models](https://example.com/pjitai-prior-tutorial).",,
-strong,instruction,,,"Generic weakly informative prior:
-Set prior dist
-N(0, 1)",Set the **Prior Mean** to 0 and the **Prior Standard Deviation** to 1.,,
-weak,instruction,,,"Weakly informative prior:
-Set prior dist
-N(0, 10)",Set the **Prior Mean** to 0 and the **Prior Standard Deviation** to 3.16.,,
-mrt_prior,instruction,,,Set the prior from the intercept estimates of the MRT regression models,"- **Prior mean:** proxied by the average of the estimated intercepts across individuals.
-- **Prior variance:** proxied by the sample variance of the intercept coefficients.",,
-,edge,start,method_choice,Standardized,,2,
-,edge,start,stop,Not standardized,Standardize your variables before setting priors.,1,
-,edge,method_choice,simple,Simpler yet less tailored to your own intervention design,"Use a standard default prior. Quick, but less tailored to your own intervention design.",1,green
-,edge,method_choice,complex,More complex ⚠️ yet more tailored to your own intervention design,Derive the prior from MRT data. More tailored to your own intervention design; work with your collaborating data scientist. This method was used by the Murphy Lab in the past HeartSteps pJITAI study.,2,orange
-,edge,simple,strong,Stronger prior,,1,
-,edge,simple,weak,Weaker prior,,2,
-,edge,complex,mrt_prior,,,,
+ For a step-by-step walkthrough, see the [code tutorial on fitting person-specific regression models](https://example.com/pjitai-prior-tutorial).",,
+intercept,strong,instruction,,,"Generic moderately
+ informative prior:
+ Set prior dist
+ N(0, 1)",Set the **Prior Mean** to 0 and the **Prior Standard Deviation** to 1.,,
+intercept,weak,instruction,,,"Generic weakly
+ informative prior:
+ Set prior dist
+ N(0, 10)",Set the **Prior Mean** to 0 and the **Prior Standard Deviation** to 3.16.,,
+intercept,mrt_prior,instruction,,,Set the prior from the intercept estimates of the MRT regression models,"- **Prior mean:** proxied by the average of the estimated intercepts across individuals.
+ - **Prior variance:** proxied by the sample variance of the intercept coefficients.
+
+You may set the Prior Standard Deviation to ½ of the standard deviation of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.
+
+For other ways to set priors, please refer to HeartSteps, Oralytics and MiWaves.",,
+intercept,,edge,start,method_choice,Standardized,,2,
+intercept,,edge,start,stop,Not standardized,Standardize your variables before setting priors.,1,
+intercept,,edge,method_choice,simple,Simpler yet less tailored to your own intervention design,"Use a standard default prior. Quick, but less tailored to your own intervention design.",1,green
+intercept,,edge,method_choice,complex,More complex ⚠️ yet more tailored to your own intervention design,Derive the prior from MRT data. More tailored to your own intervention design; work with your collaborating data scientist. This method was used by the Murphy Lab in the past HeartSteps pJITAI study.,2,orange
+intercept,,edge,simple,strong,Stronger prior,,1,
+intercept,,edge,simple,weak,Weaker prior,,2,
+intercept,,edge,complex,mrt_prior,,,,

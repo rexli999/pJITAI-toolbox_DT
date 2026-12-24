@@ -1,0 +1,59 @@
+page,id,kind,from,to,label,detail,order,tone
+error_variance,start,decision,,,Variables standardization,"Have all covariates and the proximal outcome been approximately standardized so that each continuous variable has a mean close to 0 and a standard deviation close to 1?
+  
+ 
+
+  **Note:** once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.",,
+error_variance,stop,instruction,,,Stop 😵,"Standardize your data before setting priors.
+  
+  Apply z-score standardization to each continuous **covariate** and continuous **proximal outcome**: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.
+  
+  For ordinal covariates, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.
+ 
+
+ Binary variables do not need to be standardized and can remain coded as 0 and 1.
+ 
+
+ Once standardization is complete, return to this page to set your priors.",,
+error_variance,set_both,instruction,,,Set both prior parameters: degree of freedom ν and scale σ₀²,,,
+error_variance,freedom,instruction,,,"Determine degree of freedom, ν",,,
+error_variance,scale,instruction,,,"Determine scale, σ₀²",,,
+error_variance,likelihood_confidence,instruction,,,Likelihood of extreme residuals and confidence in the prior error variance,"The degree of freedom The degrees of freedom control the uncertainty about this error variance. Higher degree of freedom means the model is more certain that the error variance is close to the specified prior error variance, \(\sigma_0^2\).
+ 
+
+ Consider the following two factors when specifying this value:
+ 
+
+ Likelihood of outliers: If unusual proximal outcomes are likely to occur (e.g., unusually high 30-minute step counts in a physical activity intervention), consider a lower value of ν, such as 5. A lower value results in an error distribution with heavier tails (Student’s t-distribution), allowing the model to better accommodate extreme observations. A higher value results in an error distribution closer to a Normal distribution, assigning relatively little probability to extreme errors.
+ 
+
+ Confidence in the prior error variance: A higher value of ν gives greater weight to the specified prior error variance, allowing it to influence the algorithm for a longer period. If you have relatively high confidence in your specified prior error variance, consider a higher value of ν.
+ 
+
+ One approach to specifying ν is to set it to the approximate number of decision points after which the error variance estimated from newly collected data should receive greater weight than the prior error variance. For example, if you want the prior error variance to have greater influence during the first five days of intervention delivery, with five decision points per day, consider setting ν = 25.",,
+error_variance,method_determination,instruction,,,Method Determination,"There are two ways to set the prior for the intercept, ε. They differ in how much work they take and how closely the prior is tailored to your own intervention design.",,
+error_variance,low,instruction,,,Set ν = 5,,,
+error_variance,high,instruction,,,Set ν > 5,,,
+error_variance,simple,instruction,,,"Set σ₀² = 1
+",,,
+error_variance,complex,instruction,,,Fit participant-specific regression models using MRT data,"To obtain prior means and standard deviations, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use [ridge regression](https://en.wikipedia.org/wiki/Ridge_regression). The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.
+  
+ 
+
+  For a step-by-step walkthrough, see the [code tutorial on fitting person-specific regression models](https://example.com/pjitai-prior-tutorial).",,
+error_variance,proxy,instruction,,,The prior scale is proxied by the average of the person-specific estimated residual variance from the fitted regression model,,,
+error_variance,,edge,start,stop,Not standardized,Standardize your variables before setting priors.,1,
+error_variance,,edge,start,set_both,Standardized,,2,
+error_variance,,edge,set_both,freedom,,,1,
+error_variance,,edge,set_both,scale,,,2,
+error_variance,,edge,freedom,likelihood_confidence,,,,
+error_variance,,edge,likelihood_confidence,low,"Extreme residuals likely 
+ or
+  limited confidence",,1,
+error_variance,,edge,likelihood_confidence,high,"Extreme residuals unlikely 
+ and
+  high confidence",,2,
+error_variance,,edge,scale,method_determination,,,,
+error_variance,,edge,method_determination,simple,,,1,green
+error_variance,,edge,method_determination,complex,,,2,orange
+error_variance,,edge,complex,proxy,,,,

@@ -38,12 +38,13 @@
             </ul>
             </li>
 
-            <li class="nav-item pcoded-hasmenu {% if 'intervention' in segment %} active pcoded-trigger {% endif %}">
+            {# Prefix, not substring: Model Settings' 'model_intervention_cost' contains 'intervention' #}
+            <li class="nav-item pcoded-hasmenu {% if (segment or '').startswith('intervention') %} active pcoded-trigger {% endif %}">
                 <a href="javascript:" class="nav-link "><span class="pcoded-micon"><i
                         class="fas fa-stopwatch"></i></span><span class="pcoded-mtext">Intervention Settings</span></a>
 
                 <ul class="pcoded-submenu" {% if
-                'intervention' not in segment %} style="display: none;" {% endif %}>
+                not (segment or '').startswith('intervention') %} style="display: none;" {% endif %}>
             <li class="{% if 'intervention_proximal_outcome' in segment %} active {% endif %}"><a {% if
                 "/intervention/settings/proximal_outcome/"+project_uuid in all_menus %}
                 href="/intervention/settings/proximal_outcome/{{project_uuid}}" {% endif %} class="">Proximal
@@ -95,6 +96,9 @@
                 "/model/settings/main_treatment_effect/"+project_uuid in all_menus %}
                 href="/covariates/settings/covariate_interaction_effect/{{project_uuid}}" {% endif %} class="">Covariates Interaction
                 Effect</a></li>
+            <li class="{% if 'model_intervention_cost' in segment %} active {% endif %}"><a {% if
+                "/model/settings/intervention_cost/"+project_uuid in all_menus %}
+                href="/model/settings/intervention_cost/{{project_uuid}}" {% endif %} class="">Intervention Cost</a></li>
             <li class="{% if 'main_error' in segment %} active {% endif %}"><a {% if
                 "/model/settings/main_error/"+project_uuid in all_menus %}
                 href="/model/settings/main_error/{{project_uuid}}" {% endif %} class="">Error</a></li>
