@@ -141,21 +141,21 @@
                                                     {% endif %}
                                                     {% endcall %}
 
-                                                    {% call ro.section('Intervention Cost', '/model/settings/intervention_cost/' ~ project_uuid) %}
-                                                    <dl class="ro-list">
-                                                        {{ ro.field('Intervention cost', settings.get('intervention_cost')) }}
-                                                    </dl>
-                                                    {% endcall %}
-
                                                     {% call ro.section('Error', '/model/settings/main_error/' ~ project_uuid) %}
                                                     <dl class="ro-list">
                                                         {{ ro.field('Scale', settings.get('error_scale')) }}
                                                         {{ ro.field('Degree of freedom', settings.get('error_degree_of_freedom')) }}
                                                     </dl>
                                                     {% endcall %}
+
+                                                    {% call ro.section('Intervention Cost', '/model/settings/intervention_cost/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Intervention cost', settings.get('intervention_cost')) }}
+                                                    </dl>
+                                                    {% endcall %}
                                                 </div>
                                                 <div class="center-buttons">
-                                                    <a href="/model/settings/main_error/{{project_uuid}}"
+                                                    <a href="/model/settings/intervention_cost/{{project_uuid}}"
                                                     class="btn btn-outline-primary" role="button">&lt; Back</a>
                                                     <a style="margin-left: 3px;" href="/configuration/summary/{{project_uuid}}"
                                                     class="btn btn-primary" role="button">Go to Configuration Summary &gt;</a>

@@ -44,6 +44,7 @@ from apps.home.helper import get_project_details, update_general_settings, updat
     update_model_settings, update_covariates_settings, add_menu, get_project_menu_pages, get_all_users, \
     update_general_settings_team_members, delete_general_settings_team_members, add_project_logs
 from apps.home.summary_page_probability import compute_probability
+from apps.home.delivery_probability import build_cost_table
 from apps.api.models import Comment
 from apps.api.sql_helper import get_comments, get_all_comments
 
@@ -473,16 +474,22 @@ def model_settings(setting_type, project_uuid):
         page_name_log = "covariate_main_effect"
     elif setting_type == "intervention_cost":
         page_name = "model_intervention_cost"
-        page_name_log = "covariate_interaction_effect"
+        page_name_log = "model_main_error"
     elif setting_type == "main_error":
         page_name = "model_main_error"
-        page_name_log = "model_intervention_cost"
+        page_name_log = "covariate_interaction_effect"
     elif setting_type == "summary":
         page_name = "model_summary"
-        page_name_log = "model_main_error"
+        page_name_log = "model_intervention_cost"
     else:
         page_name = setting_type
         page_name_log = setting_type
+
+    # Only the Error form posts to the Intervention Cost page, and add_menu below records
+    # the visit, so a POST to a page not yet in the menu is the user's first arrival there
+    # from Error: show the intro popup then.
+    show_cost_intro = (setting_type == "intervention_cost" and request.method == 'POST'
+                       and request.path not in get_project_menu_pages(user_id, project_uuid))
 
     if request.method == 'POST':
         timestamp = datetime.now(get_localzone()).isoformat()
@@ -573,7 +580,9 @@ def model_settings(setting_type, project_uuid):
                                segment="model_intervention_cost", all_menus=all_menus, menu_number=15,
                                project_name=project_name, modified_on=modified_on, settings=model_settings,
                                project_uuid=project_uuid, comments_for_that_page=comments_for_that_page,
-                               all_comments=all_comments, user=user, page_name=page_name, full_url=full_url)
+                               all_comments=all_comments, user=user, page_name=page_name, full_url=full_url,
+                               show_cost_intro=show_cost_intro, cost_table=build_cost_table(project_details, project_uuid, model_settings.get("intervention_cost")),
+                               intervention_option_a=project_details.get("intervention_settings", {}).get("intervention_option_a", ""))
     elif setting_type == "summary":
         all_covariates = dict(sorted(project_details.get("covariates").items(), key=lambda item: item[1].get("created_on", ""), reverse=False))
         return render_template("design/model/summary.html", segment="model_summary", all_menus=all_menus,
@@ -647,6 +656,10 @@ def covariates_settings(setting_type, project_uuid, cov_id=None):
                 db.session.commit()
                 
         if cov_id:
+            # A binary covariate's range is always 0 to 1, whatever the form sent.
+            if form_data.get("covariate_type") == "Binary":
+                form_data["covariate_min_val"] = "0"
+                form_data["covariate_max_val"] = "1"
             update_covariates_settings(form_data, project_details_obj, cov_id)
             project_details, project_details_obj = get_project_details(project_uuid, user_id)
             all_covariates = project_details.get("covariates")

@@ -70,10 +70,10 @@
                                                     </div>
                                                 </div>
                                                 <div class="center-buttons">
-                                                    <a href="/model/settings/intervention_cost/{{project_uuid}}"
+                                                    <a href="/covariates/settings/covariate_interaction_effect/{{project_uuid}}"
                                                     class="btn btn-outline-primary" role="button">Back</a>
                                                     <button style="margin-left: 3px;" type="submit" type="button"
-                                                            formaction="/model/settings/summary/{{project_uuid}}"
+                                                            formaction="/model/settings/intervention_cost/{{project_uuid}}"
                                                             formmethod="post" class="btn btn-primary">Next
                                                     </button>
                                                 </div>
@@ -91,7 +91,7 @@
                 </div>
                 {% set block1="Y" %}
                 {% set block1_title=["Prior for the variance of the error term, &epsilon;"] %}
-                {% set block1_text=["The prior distribution of the error variance in the Bayesian Linear regression is a “scaled  inverse chi-square distribution.”  The “scale” is denoted by &sigma;<sub>0</sub><sup>2</sup> and the “degrees of freedom” are denoted by &nu; in the above formula."] %}
+                {% set block1_text=["The prior distribution of the error variance in the Bayesian Linear regression is a “scaled  inverse chi-square distribution.”  The “scale” is denoted by &sigma;<sub>0</sub><sup>2</sup> and the “degrees of freedom” are denoted by &nu; in the above formula.<br><br>Values for the scale and the degrees of freedom define your “prior belief” about the variance, &sigma;<sup>2</sup> of the error term (&epsilon;)."] %}
                 {% set block2="Y" %}
                 {% set block2_title="How to set prior values?" %}
                 {% set block2_text %}

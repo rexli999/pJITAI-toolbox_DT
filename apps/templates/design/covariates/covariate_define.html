@@ -90,6 +90,24 @@ $(document).ready(function(){
                                                             </div>
                                                         </div>
                                                         <div class="form-group">
+                                                            <label class="form-control-label" for="covariate_type">Type <span style="color: red;">*</span></label><br>
+                                                            {# Values match final_page.html, which reads covariate_type #}
+                                                            <div class="btn-group">
+                                                                <fieldset id="covariate_type">
+                                                                    <label class="btn btn-outline-primary">
+                                                                        <input {% if project_status == 1 %}disabled{% endif %} type="radio" name="covariate_type" required
+                                                                            value="Continuous" {{ "checked" if
+                                                                        settings.covariate_type == "Continuous" }}> Continuous
+                                                                    </label>
+                                                                    <label class="btn btn-outline-primary">
+                                                                        <input {% if project_status == 1 %}disabled{% endif %} type="radio" name="covariate_type" required
+                                                                            value="Binary" {{ "checked" if
+                                                                        settings.covariate_type == "Binary" }}> Binary (0/1)
+                                                                    </label>
+                                                                </fieldset>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
                                                             <label class="form-control-label" for="covariate_min_val">Minimum allowed value <span style="color: red;">*</span></label>   
                                                             <input {% if project_status == 1 %}readonly{% endif %} value="{{settings.covariate_min_val}}" step="any"
                                                             type="number"
@@ -102,6 +120,9 @@ $(document).ready(function(){
                                                             type="number"
                                                             id="covariate_max_val" name="covariate_max_val"
                                                             class="form-control" placeholder="" required>
+                                                            <small id="binary_range_note" class="form-text text-muted" style="display: none;">
+                                                                A binary covariate always ranges from 0 to 1. Choose Continuous to set a different range.
+                                                            </small>
                                                         </div>
                                                         <div class="form-group">
                                                             <label class="form-control-label" for="notes">Notes</label><br>
@@ -175,4 +196,30 @@ $(document).ready(function(){
 {% endblock content %}
 
 <!-- Specific Page JS goes HERE  -->
-{% block javascripts %}{% endblock javascripts %}
+{% block javascripts %}
+<script>
+    // A binary covariate's range is always 0 to 1: choosing Binary fills in min 0 / max 1
+    // and locks both fields; choosing Continuous unlocks them, keeping the values.
+    // The server enforces the same range when saving (covariates_settings in routes.py).
+    $(function () {
+        var locked = {{ 'true' if project_status == 1 else 'false' }};  // a locked project stays read-only
+        var minInput = document.getElementById('covariate_min_val');
+        var maxInput = document.getElementById('covariate_max_val');
+        function applyType() {
+            var checked = document.querySelector('input[name="covariate_type"]:checked');
+            var binary = checked && checked.value === 'Binary';
+            if (binary) {
+                minInput.value = 0;
+                maxInput.value = 1;
+            }
+            if (!locked) {
+                minInput.readOnly = binary;
+                maxInput.readOnly = binary;
+            }
+            document.getElementById('binary_range_note').style.display = binary ? '' : 'none';
+        }
+        $('input[name="covariate_type"]').on('change', applyType);
+        applyType();
+    });
+</script>
+{% endblock javascripts %}

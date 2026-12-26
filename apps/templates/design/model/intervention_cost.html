@@ -3,7 +3,58 @@
 {% block title %} Model - Intervention Cost {% endblock %}
 
 <!-- Specific CSS goes HERE -->
-{% block stylesheets %}{% endblock stylesheets %}
+{% block stylesheets %}
+<style>
+    /* Intervention cost slider. Thumb is 18px wide, so its centre travels from 9px to
+       (width - 9px); the tick row is inset by the same 9px so ticks line up with it. */
+    .cost-slider { margin-top: 0.25rem; }
+    .cost-slider input[type=range] {
+        -webkit-appearance: none; appearance: none; width: 100%; height: 18px;
+        background: transparent; margin: 0; padding: 0; cursor: pointer;
+    }
+    .cost-slider input[type=range]:disabled { cursor: default; opacity: 0.6; }
+    .cost-slider input[type=range]::-webkit-slider-runnable-track {
+        height: 6px; border-radius: 3px;
+        background: linear-gradient(to right, #04a9f5 var(--fill, 0%), #dee2e6 var(--fill, 0%));
+    }
+    .cost-slider input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #dee2e6; }
+    .cost-slider input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: #04a9f5; }
+    .cost-slider input[type=range]::-webkit-slider-thumb {
+        -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%;
+        background: #fff; border: 2px solid #04a9f5; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .cost-slider input[type=range]::-moz-range-thumb {
+        width: 14px; height: 14px; border-radius: 50%;
+        background: #fff; border: 2px solid #04a9f5; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .cost-slider input[type=range]:focus { outline: none; }
+    .cost-slider input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(4, 169, 245, 0.35); }
+    .cost-slider input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px rgba(4, 169, 245, 0.35); }
+    .cost-ticks { position: relative; height: 40px; margin: 2px 9px 0; }
+    .cost-tick { position: absolute; top: 0; transform: translateX(-50%); text-align: center;
+                 font-size: 11px; line-height: 1.2; color: #6c757d; white-space: nowrap; }
+    .cost-tick::before { content: ""; display: block; width: 1px; height: 6px; margin: 0 auto 2px; background: #adb5bd; }
+    .cost-tick:first-child { transform: none; text-align: left; }
+    .cost-tick:first-child::before { margin-left: 0; }
+    .cost-tick:last-child { transform: translateX(-100%); text-align: right; }
+    .cost-tick:last-child::before { margin-right: 0; }
+    /* Delivery-probability table: scrolls inside its box (rows grow as 3^k), header stays put. */
+    .cost-table-section { margin-top: 1.5rem; }
+    .cost-table-title { font-size: 1rem; font-weight: 600; color: #212529; margin-bottom: 0.75rem; }
+    .cost-table-scroll { max-height: 400px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 6px; }
+    .cost-table { margin-bottom: 0; font-size: 14px; }
+    .cost-table td, .cost-table th { padding: 0.45rem 0.75rem; }  /* theme default is 1.05rem */
+    .cost-table thead th { white-space: normal; }  /* theme sets nowrap; long headers must wrap */
+    .cost-table thead th.num { min-width: 140px; }
+    .cost-table thead th { position: sticky; top: 0; z-index: 1; background: #f4f7fa;
+                           font-weight: 600; vertical-align: bottom; border-bottom-width: 1px; }
+    .cost-table thead th .cost-var-name { display: block; font-weight: 700; color: #212529; }
+    .cost-table thead th .cost-var-kicker { display: block; font-weight: 400; font-size: 12px; color: #6c757d; }
+    .cost-table td.num, .cost-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .cost-table-note ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+    .cost-table-note { margin-top: 0.5rem; font-size: 12px; color: #6c757d; }
+</style>
+{% endblock stylesheets %}
 
 {% block content %}
 
@@ -32,19 +83,116 @@
                                     <div class="col-sm-12">
                                         <div class="card">
                                             <div class="card-header">
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="intervention_cost">Intervention Cost</label>
-                                                    <input {% if project_status == 1 %}readonly{% endif %} type="number" step="0.01" min="0"
-                                                        value="{{settings.intervention_cost}}"
-                                                        id="intervention_cost" name="intervention_cost"
-                                                        class="form-control" placeholder="The intervention cost" required>
+                                                {# ", <Option A name>" when the user named Option A on Intervention Options, else nothing;
+                                                   opt_a_mid adds the closing comma for mid-sentence use #}
+                                                {% set opt_a_name %}{% if intervention_option_a %}, <strong>{{ intervention_option_a }}</strong>{% endif %}{% endset %}
+                                                {% set opt_a_mid %}{% if intervention_option_a %}{{ opt_a_name }},{% endif %}{% endset %}
+                                                <div class="row">
+                                                    <div class="col" style="flex: 4;">
+                                                        <div class="form-group">
+                                                            <label class="form-control-label" for="intervention_cost">Intervention Cost (<b>c</b>)</label>
+                                                            <input {% if project_status == 1 %}readonly{% endif %} type="number" step="0.01" min="0"
+                                                                value="{{settings.intervention_cost}}"
+                                                                id="intervention_cost" name="intervention_cost"
+                                                                class="form-control" placeholder="The intervention cost" required>
+                                                        </div>
+                                                        {# Mirrors the input above: moving one moves the other (script at the bottom) #}
+                                                        <div class="cost-slider">
+                                                            <input type="range" id="intervention_cost_slider" min="0" max="1" step="0.01"
+                                                                value="{{ settings.intervention_cost or 0 }}"
+                                                                aria-label="Intervention cost" aria-controls="intervention_cost"
+                                                                {% if project_status == 1 %}disabled{% endif %}>
+                                                            <div class="cost-ticks" aria-hidden="true">
+                                                                {% for i in range(11) %}
+                                                                <span class="cost-tick" style="left: {{ i * 10 }}%;">{% if i == 0 %}0<br>No cost{% elif i == 10 %}1{% else %}{{ '%.1f' % (i / 10) }}{% endif %}</span>
+                                                                {% endfor %}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col" style="flex: 6;">
+                                                        <div class="rightsidebluetextbox">
+                                                            <p>With intervention costs incorporated, the <strong>expected improvement</strong> in the proximal outcome from Intervention Option A over Option B <strong>must exceed the specified intervention cost</strong> to justify delivering the higher-intensity intervention.</p>
+                                                            <p>Under the <strong>updated decision rule</strong>, the probability of delivering <strong>Intervention Option A (high intensity)</strong>{{ opt_a_mid }} is equal to the <strong>posterior probability that this expected improvement exceeds the specified intervention cost</strong>, given the current values of the tailoring variables.</p>
+                                                            <p><strong>Adjust the intervention cost (c)</strong> on the left to explore how accounting for potential costs, such as participant burden and habituation, affects the probability of delivering the Intervention Option A (high intensity){{ opt_a_name }}.</p>
+                                                            <p class="mb-0">The table below shows how <strong>different intervention cost values</strong> affect the <strong>initial delivery probability</strong> of Intervention Option A (high intensity){{ opt_a_mid }} across different tailoring variable values, before any data are collected from the participant.</p>
+                                                        </div>
+                                                    </div>
                                                 </div>
+
+                                                {# Delivery probability per tailoring-variable combination; rows and first values
+                                                   from build_cost_table() in apps/home/delivery_probability.py, then the script
+                                                   below recomputes them whenever the cost changes #}
+                                                {% set period = cost_table.decision_points_period %}
+                                                {% set n_dp = cost_table.decision_points_n %}
+                                                <div class="cost-table-section">
+                                                    <div class="cost-table-title">Initial delivery probability by tailoring variable values</div>
+                                                    <div class="cost-table-scroll">
+                                                        <table class="table table-sm table-bordered cost-table" id="cost-table"
+                                                               data-decision-points="{{ n_dp or '' }}"
+                                                               data-nu="{{ cost_table.nu if cost_table.nu is not none else '' }}"
+                                                               data-lower="{{ cost_table.lower if cost_table.lower is not none else '' }}"
+                                                               data-upper="{{ cost_table.upper if cost_table.upper is not none else '' }}">
+                                                            <thead>
+                                                                <tr>
+                                                                    {% for name in cost_table.vars %}
+                                                                    <th scope="col"><span class="cost-var-kicker">Tailoring Variable</span><span class="cost-var-name">{{ name }}</span></th>
+                                                                    {% endfor %}
+                                                                    <th scope="col" class="num">Initial Delivery Probability (Option A)</th>
+                                                                    <th scope="col" class="num">Initial Expected Deliveries per {{ period or "Decision-Point Period" }} (Option A)</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {% for row in cost_table.rows %}
+                                                                <tr data-values="{{ row['values'] | tojson | forceescape }}"
+                                                                    {% if row.prob is not none %}data-loc="{{ row.loc }}" data-scale="{{ row.scale }}"{% endif %}>
+                                                                    {% for value, label in row.cells %}
+                                                                    <td>{{ label }}</td>
+                                                                    {% endfor %}
+                                                                    <td class="num cost-prob">{{ '%.2f' % row.prob if row.prob is not none else '—' }}</td>
+                                                                    <td class="num cost-deliveries">{{ '%.1f' % (row.prob * n_dp) if row.prob is not none and n_dp else '—' }}</td>
+                                                                </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div class="cost-table-note">
+                                                        {% if cost_table.missing %}
+                                                        Delivery probabilities need these settings first:
+                                                        <ul>
+                                                            {% for label, url in cost_table.missing %}
+                                                            <li><a href="{{ url }}">{{ label }}</a></li>
+                                                            {% endfor %}
+                                                        </ul>
+                                                        {% else %}
+                                                        Delivery probability = the prior probability that Option A's expected improvement over Option B exceeds the cost c
+                                                        (Student's t with ν = {{ '%g' % cost_table.nu }}).
+                                                        {% if cost_table.lower is not none or cost_table.upper is not none %}
+                                                        It is kept within {{ '%g' % cost_table.lower if cost_table.lower is not none else '0' }}–{{ '%g' % cost_table.upper if cost_table.upper is not none else '1' }},
+                                                        the bounds set under <a href="/intervention/settings/intervention_probability/{{ project_uuid }}">Intervention Probability</a>.
+                                                        {% else %}
+                                                        It is not limited by bounds yet: set them under
+                                                        <a href="/intervention/settings/intervention_probability/{{ project_uuid }}">Intervention Probability</a>.
+                                                        {% endif %}
+                                                        {% endif %}
+                                                        {% if not cost_table.vars %}
+                                                        <br>Your design has no tailoring variables, so the delivery probability is the same in every context.
+                                                        {% endif %}
+                                                        {% if not period %}
+                                                        <br>Expected deliveries need the number of decision points: set them under
+                                                        <a href="/intervention/settings/decision_point/{{ project_uuid }}">Intervention Settings / Decision Points</a>.
+                                                        {% else %}
+                                                        <br>Expected deliveries = delivery probability × {{ n_dp }} decision point{{ "s" if n_dp != 1 }} per {{ period | lower }}.
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+
                                                 <div class="center-buttons">
-                                                    <a href="/covariates/settings/covariate_interaction_effect/{{project_uuid}}"
+                                                    <a href="/model/settings/main_error/{{project_uuid}}"
                                                     class="btn btn-outline-primary" role="button">&lt; Back</a>
 
                                                     <button style="margin-left: 3px;" type="submit" type="button"
-                                                            formaction="/model/settings/main_error/{{project_uuid}}"
+                                                            formaction="/model/settings/summary/{{project_uuid}}"
                                                             formmethod="post" class="btn btn-primary">Next &gt;
                                                     </button>
                                                 </div>
@@ -60,15 +208,15 @@
                         </div>
                     </div>
                 </div>
-                {# Placeholder Resources text: replace with the real content #}
                 {% set block1="Y" %}
-                {% set block1_title=["Intervention Cost"] %}
-                {% set block1_text=["Placeholder: what the intervention cost means and what to enter here."] %}
-                {% set block2="Y" %}
-                {% set block2_title="Placeholder discussion" %}
-                {% set block2_text %}
-                Placeholder: a worked example, such as HeartSteps, will go here.
-                {% endset %}
+                {% set block1_title=["What is intervention cost?",
+                                     "Why is intervention cost important?",
+                                     "How does intervention cost affect the algorithm?"] %}
+                {% set block1_text=[
+                    "The intervention cost is a threshold that represents the minimum immediate treatment benefit needed to justify delivering an intervention. It is incorporated into Thompson Sampling to balance immediate treatment benefits against potential negative delayed effects of intervention delivery, such as increased participant burden and reduced responsiveness due to habituation.<br><br>You can think of the intervention cost as the minimum worthwhile treatment effect. For example, suppose your intervention sends a walking suggestion, and your proximal outcome is the number of steps taken in the following 30 minutes. Would an increase of 10 steps compared to not sending a notification be sufficient to justify sending one, considering the potential burden of repeated notifications? How about 50 or 100 additional steps?",
+                    "An intervention that improves the immediate proximal outcome may not always contribute to long-term intervention effectiveness. For example, frequently delivering effective intervention messages may lead to habituation and reduce participants' responsiveness to future messages. Intervention cost helps balance immediate treatment benefits against potential negative delayed effects.",
+                    "The goal of specifying an intervention cost is to balance the immediate benefits of intervention delivery with its potential negative consequences over the intervention period. A smaller cost makes the algorithm more willing to deliver interventions, whereas a larger cost makes the algorithm more selective, holding other settings constant. While a larger cost may help reduce intervention burden and preserve future responsiveness, an excessively large cost may result in missed opportunities to provide beneficial interventions."
+                ] %}
                 {% include 'includes/resources.html' %}
                 {% set dt_page = "intervention_cost" %}
                 {% set dt_title = "How to set the intervention cost?" %}
@@ -80,7 +228,142 @@
 </div>
 <!-- [ Main Content ] end -->
 
+{% if show_cost_intro %}
+<!-- Shown once, on the user's first arrival here from Error -->
+<div class="modal fade" id="cost-intro-modal" tabindex="-1" role="dialog" aria-labelledby="cost-intro-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="cost-intro-title">Congratulations on making it this far!</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>You have specified the <strong>prior distributions</strong> that determine the <strong>initial probabilistic decision rule</strong> of your pJITAI.</p>
+                <p><strong>Without accounting for intervention costs</strong>, the probability of delivering <strong>Intervention Option A (high intensity)</strong>{% if intervention_option_a %}, <strong>{{ intervention_option_a }}</strong>,{% endif %} is equal to the <strong>posterior probability that Option A yields a higher expected proximal outcome than Option B</strong>, given the current values of the tailoring variables.</p>
+                <p>Notice that, under this decision rule, <strong>any expected improvement</strong> in the proximal outcome from Intervention Option A over Option B is considered <strong>sufficient</strong> to justify delivering the higher-intensity intervention, <strong>regardless of its potential costs</strong>.</p>
+                <p class="mb-0">In the next step, you will consider <strong>whether to account for intervention costs</strong> in your decision rule and, if so, <strong>how to specify them</strong>.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Continue to intervention cost</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 {% endblock content %}
 
 <!-- Specific Page JS goes HERE  -->
-{% block javascripts %}{% endblock javascripts %}
+{% block javascripts %}
+<script>
+    // Student's t survival function P(T > t) with nu degrees of freedom, matching
+    // scipy.stats.t.sf. Uses the regularized incomplete beta function:
+    // P(|T| > t) = I_x(nu/2, 1/2) with x = nu / (nu + t^2).
+    function lgamma(x) {  // log Gamma(x), Lanczos approximation (g = 7, n = 9)
+        var c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
+                 -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+                 9.9843695780195716e-6, 1.5056327351493116e-7];
+        if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
+        x -= 1;
+        var a = c[0], tt = x + 7.5;
+        for (var i = 1; i < 9; i++) a += c[i] / (x + i);
+        return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(tt) - tt + Math.log(a);
+    }
+    function betacf(a, b, x) {  // continued fraction for I_x(a, b), modified Lentz method
+        var FPMIN = 1e-300, qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        d = 1 / d;
+        var h = d;
+        for (var m = 1; m <= 300; m++) {
+            var m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+            d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+            c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+            d = 1 / d; h *= d * c;
+            aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+            d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+            c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+            d = 1 / d;
+            var del = d * c;
+            h *= del;
+            if (Math.abs(del - 1) < 1e-15) break;
+        }
+        return h;
+    }
+    function betai(a, b, x) {  // regularized incomplete beta I_x(a, b)
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        var bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+        return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+    function studentTSf(t, nu) {
+        if (!isFinite(t)) return t > 0 ? 0 : 1;
+        var tail = 0.5 * betai(nu / 2, 0.5, nu / (nu + t * t));
+        return t >= 0 ? tail : 1 - tail;
+    }
+</script>
+<script>
+    // Keep the intervention cost input and its slider in step. The slider covers 0 to 1;
+    // a typed value outside that range stays in the input and pins the slider to the end.
+    $(function () {
+        var input = document.getElementById('intervention_cost');
+        var slider = document.getElementById('intervention_cost_slider');
+        if (!input || !slider) return;
+
+        function paint() {  // fill the track left of the thumb (WebKit has no ::range-progress)
+            slider.style.setProperty('--fill', (slider.value * 100) + '%');
+            slider.setAttribute('aria-valuetext', slider.value == 0 ? 'No cost' : slider.value);
+        }
+        function fromInput() {
+            var v = parseFloat(input.value);
+            slider.value = isNaN(v) ? 0 : Math.min(Math.max(v, 0), 1);
+            paint();
+        }
+        slider.addEventListener('input', function () {
+            input.value = parseFloat(slider.value).toFixed(2);
+            paint();
+        });
+        input.addEventListener('input', fromInput);
+        fromInput();
+
+        // Delivery-probability table. Each row carries the location m(x) and scale s(x) of the
+        // treatment effect's prior t distribution (from delivery_probability.py); the
+        // probability of delivering Option A is P(effect > cost), kept within the bounds.
+        var table = document.getElementById('cost-table');
+        function attrNumber(el, name) {  // NaN when the attribute is missing or blank
+            var v = el.getAttribute(name);
+            return v === null || v === '' ? NaN : parseFloat(v);
+        }
+        function deliveryProbability(tr, cost) {
+            var loc = attrNumber(tr, 'data-loc'), scale = attrNumber(tr, 'data-scale');
+            var nu = attrNumber(table, 'data-nu');
+            if (isNaN(loc) || isNaN(scale) || isNaN(nu)) return NaN;  // settings missing
+            var p = studentTSf((cost - loc) / scale, nu);
+            var lower = attrNumber(table, 'data-lower'), upper = attrNumber(table, 'data-upper');
+            if (!isNaN(lower)) p = Math.max(lower, p);
+            if (!isNaN(upper)) p = Math.min(upper, p);
+            return p;
+        }
+        function updateCostTable() {
+            if (!table) return;
+            var cost = parseFloat(input.value);
+            if (isNaN(cost)) cost = 0;
+            var n = attrNumber(table, 'data-decision-points');
+            table.querySelectorAll('tbody tr').forEach(function (tr) {
+                var p = deliveryProbability(tr, cost);
+                tr.querySelector('.cost-prob').textContent = isNaN(p) ? '\u2014' : p.toFixed(2);
+                tr.querySelector('.cost-deliveries').textContent = isNaN(p) || isNaN(n) ? '\u2014' : (p * n).toFixed(1);
+            });
+        }
+        input.addEventListener('input', updateCostTable);
+        slider.addEventListener('input', updateCostTable);
+        updateCostTable();
+    });
+</script>
+{% if show_cost_intro %}
+<script>
+    $(function () { $('#cost-intro-modal').modal('show'); });
+</script>
+{% endif %}
+{% endblock javascripts %}
