@@ -1,0 +1,42 @@
+{#- Building blocks for the read-only summary pages. Import with:
+    {% import 'includes/readonly_summary.html' as ro %}
+    and link {{ config.ASSETS_ROOT }}/css/readonly_summary.css in the stylesheets block. -#}
+
+{# Display names for stored values that are not meant to be read as-is. #}
+{% set labels = {'ThompsonSampling': 'Thompson Sampling'} %}
+
+{% macro banner() -%}
+<div class="ro-banner">
+    <i class="fas fa-lock"></i>
+    <div>
+        <strong>Read-only summary of your configuration.</strong>
+        To change a value, click <em>Edit</em> next to its section.
+    </div>
+</div>
+{%- endmacro %}
+
+{# {% call ro.section('Title', '/edit/url') %} ... {% endcall %} #}
+{% macro section(title, edit_url) -%}
+<section class="ro-section">
+    <div class="ro-section-head">
+        <h5>{{ title }}</h5>
+        <a class="ro-edit" href="{{ edit_url }}"><i class="fas fa-edit"></i> Edit</a>
+    </div>
+    {{ caller() }}
+</section>
+{%- endmacro %}
+
+{# A saved value, or a grey placeholder when it is missing. 0 counts as a value. #}
+{% macro value(v, empty='Not provided') -%}
+{%- if v is none or v is undefined or v|string|trim == '' -%}
+<span class="ro-empty">{{ empty }}</span>
+{%- else -%}
+{{ labels.get(v|string, v) }}
+{%- endif -%}
+{%- endmacro %}
+
+{# One label/value row inside a <dl class="ro-list">. #}
+{% macro field(label, v, empty='Not provided', multiline=false) -%}
+<dt>{{ label }}</dt>
+<dd{% if multiline %} class="ro-multiline"{% endif %}>{{ value(v, empty) }}</dd>
+{%- endmacro %}

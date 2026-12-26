@@ -3,7 +3,10 @@
 {% block title %} Model - Summary {% endblock %}
 
 <!-- Specific CSS goes HERE -->
-{% block stylesheets %}{% endblock stylesheets %}
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/readonly_summary.css">
+{% endblock stylesheets %}
+{% import 'includes/readonly_summary.html' as ro %}
 
 {% block content %}
 
@@ -32,246 +35,135 @@
                                     <div class="col-sm-12">
                                         <div class="card">
                                             <div class="card-header">
-                                                <h5>Covariates Define</h5>
-                                                <hr>
-                                                {% if all_covariates|length==0%}
-                                                    <div class="alert alert-primary" role="alert">
-                                                        There is no covariate.
-                                                    </div>
-                                                {%endif%}
-                                                <!--START OF THE COLLAPSABLE MENU-->
-                                                <div class="row">
-                                                    <div class="col-6">
-                                                        <b>Name of the covariate</b>
-                                                    </div>
-                                                    <div class="col-3">
-                                                        <b>Is this covariate a tailoring variable?</b>
-                                                    </div>
-                                                </div>
-                                                <hr>
+                                                <div class="col-lg-12">
+                                                    {{ ro.banner() }}
 
-                                                {% for acov in all_covariates%}
-                                                <div class="card">
-                                                    <div class="card-header" id="headingOne">
-                                                        <div class="row">
-                                                            <div class="col-6">
-                                                                <a href="#!" data-toggle="collapse"
-                                                                data-target="#collapseOne" aria-expanded="true"
-                                                                aria-controls="collapseOne">
-                                                                    {{all_covariates.get(acov).get("covariate_name")}}
-                                                                </a>
-                                                            </div>
-                                                            <div class="col-3">
-                                                                {{all_covariates.get(acov).get("tailoring_variable")}}
-                                                            </div>
+                                                    {% call ro.section('Proximal Outcome Attributes', '/model/settings/standardized_proximal_outcome/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Minimum allowed value', settings.get('min_proximal_outcome')) }}
+                                                        {{ ro.field('Maximum allowed value', settings.get('max_proximal_outcome')) }}
+                                                    </dl>
+                                                    {% endcall %}
 
-                                                            <div class="col-3">
-                                                                <a href="#!" class="btn-info btn-sm" data-toggle="collapse"
-                                                                data-target="#collapse_{{acov}}" aria-expanded="true"
-                                                                aria-controls="collapse_{{acov}}">
-                                                                    <i class="fas fa-book-open"></i> View
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div id="collapse_{{acov}}" class=" card-body collapse"
-                                                        aria-labelledby="headingOne" data-parent="#accordionExample">
-                                                        <table class="table table-hover">
-                                                            <tbody>
+                                                    {% call ro.section('Covariates', '/covariates/settings/all/' ~ project_uuid) %}
+                                                    {% if all_covariates %}
+                                                    <table class="ro-table">
+                                                        <thead>
                                                             <tr>
-                                                                <td>Minimum Allowed Value</td>
-                                                                <td>{{all_covariates.get(acov).get("covariate_min_val")}}
-                                                                </td>
+                                                                <th style="width: 40%;">Name of the covariate</th>
+                                                                <th style="width: 20%;">Tailoring variable?</th>
+                                                                <th style="width: 20%;">Minimum allowed value</th>
+                                                                <th style="width: 20%;">Maximum allowed value</th>
                                                             </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {% for acov in all_covariates %}
+                                                            {% set c = all_covariates.get(acov) %}
                                                             <tr>
-                                                                <td>Maximum Allowed Value</td>
-                                                                <td>{{all_covariates.get(acov).get("covariate_max_val")}}
-                                                                </td>
+                                                                <td>{{ ro.value(c.get('covariate_name')) }}</td>
+                                                                <td>{{ ro.value(c.get('tailoring_variable')|capitalize if c.get('tailoring_variable') else none) }}</td>
+                                                                <td>{{ ro.value(c.get('covariate_min_val')) }}</td>
+                                                                <td>{{ ro.value(c.get('covariate_max_val')) }}</td>
                                                             </tr>
-                                                            <!-- <tr>
-                                                                <td>Prior mean of the main effect</td>
-                                                                <td>
-                                                                    {{all_covariates.get(acov).get("main_effect_prior_mean")}}
-                                                                </td>
-                                                            </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                    {% else %}
+                                                    <span class="ro-empty">No covariates defined</span>
+                                                    {% endif %}
+                                                    {% endcall %}
+
+                                                    {% call ro.section('Intercept', '/model/settings/intercept/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Prior mean', settings.get('intercept_prior_mean')) }}
+                                                        {{ ro.field('Prior standard deviation', settings.get('intercept_prior_standard_deviation')) }}
+                                                    </dl>
+                                                    {% endcall %}
+
+                                                    {% call ro.section('Covariates Main Effect', '/covariates/settings/covariate_main_effect/' ~ project_uuid) %}
+                                                    {% if all_covariates %}
+                                                    <table class="ro-table">
+                                                        <thead>
                                                             <tr>
-                                                                <td>Prior standard deviation of the main effect</td>
-                                                                <td>
-                                                                    {{all_covariates.get(acov).get("main_effect_prior_standard_deviation")}}
-                                                                </td>
+                                                                <th style="width: 40%;">Name of the covariate</th>
+                                                                <th style="width: 30%;">Prior mean</th>
+                                                                <th style="width: 30%;">Prior standard deviation</th>
                                                             </tr>
-                                                            {% if all_covariates.get(acov).get("tailoring_variable")=="yes"
-                                                            %}
+                                                        </thead>
+                                                        <tbody>
+                                                            {% for acov in all_covariates %}
+                                                            {% set c = all_covariates.get(acov) %}
                                                             <tr>
-                                                                <td>Prior mean of the interaction coefficient</td>
-                                                                <td>
-                                                                    {{all_covariates.get(acov).get("interaction_coefficient_prior_mean")}}
-                                                                </td>
+                                                                <td>{{ ro.value(c.get('covariate_name')) }}</td>
+                                                                <td>{{ ro.value(c.get('main_effect_prior_mean')) }}</td>
+                                                                <td>{{ ro.value(c.get('main_effect_prior_standard_deviation')) }}</td>
                                                             </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                    {% else %}
+                                                    <span class="ro-empty">No covariates defined</span>
+                                                    {% endif %}
+                                                    {% endcall %}
+
+                                                    {% call ro.section('Main Treatment Effect', '/model/settings/main_treatment_effect/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Prior mean', settings.get('treatment_prior_mean')) }}
+                                                        {{ ro.field('Prior standard deviation', settings.get('treatment_prior_standard_deviation')) }}
+                                                    </dl>
+                                                    {% endcall %}
+
+                                                    {% call ro.section('Covariates Interaction Effect', '/covariates/settings/covariate_interaction_effect/' ~ project_uuid) %}
+                                                    {% set tailoring = [] %}
+                                                    {% for acov in all_covariates %}{% if all_covariates.get(acov).get('tailoring_variable') == 'yes' %}{% set _ = tailoring.append(acov) %}{% endif %}{% endfor %}
+                                                    {% if tailoring %}
+                                                    <table class="ro-table">
+                                                        <thead>
                                                             <tr>
-                                                                <td>Prior standard deviation of the interaction
-                                                                    coefficient
-                                                                </td>
-                                                                <td>
-                                                                    {{all_covariates.get(acov).get("interaction_coefficient_prior_standard_deviation")}}
-                                                                </td>
+                                                                <th style="width: 40%;">Name of the covariate</th>
+                                                                <th style="width: 30%;">Prior mean</th>
+                                                                <th style="width: 30%;">Prior standard deviation</th>
                                                             </tr>
-                                                            {% endif %} -->
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                                {%endfor%}
-                                                <!--END OF THE COLLAPSABLE MENU-->
+                                                        </thead>
+                                                        <tbody>
+                                                            {% for acov in tailoring %}
+                                                            {% set c = all_covariates.get(acov) %}
+                                                            <tr>
+                                                                <td>{{ ro.value(c.get('covariate_name')) }}</td>
+                                                                <td>{{ ro.value(c.get('interaction_coefficient_prior_mean')) }}</td>
+                                                                <td>{{ ro.value(c.get('interaction_coefficient_prior_standard_deviation')) }}</td>
+                                                            </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                    {% else %}
+                                                    <span class="ro-empty">No tailoring covariates, so no interaction effects</span>
+                                                    {% endif %}
+                                                    {% endcall %}
 
-                                                <h5>Standardized Proximal Outcome Attributes</h5>
-                                                <hr>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="min_proximal_outcome">Minimum Allowed Value</label>
-                                                    <input disabled type="text" value="{{settings.min_proximal_outcome}}"
-                                                        id="min_proximal_outcome" name="min_proximal_outcome"
-                                                        class="form-control" placeholder="Option A">
-                                                </div>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="max_proximal_outcome">Maximum Allowed Value</label>
-                                                    <input disabled type="text" value="{{settings.max_proximal_outcome}}"
-                                                        id="max_proximal_outcome" name="max_proximal_outcome"
-                                                        class="form-control" placeholder="Option B">
-                                                </div>
+                                                    {% call ro.section('Intervention Cost', '/model/settings/intervention_cost/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Intervention cost', settings.get('intervention_cost')) }}
+                                                    </dl>
+                                                    {% endcall %}
 
-                                                <h5>Intercept</h5>
-                                                <hr>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="intercept_prior_mean">Prior mean</label>
-                                                    <input disabled type="text" value="{{settings.intercept_prior_mean}}"
-                                                        id="intercept_prior_mean" name="intercept_prior_mean"
-                                                        class="form-control">
+                                                    {% call ro.section('Error', '/model/settings/main_error/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Scale', settings.get('error_scale')) }}
+                                                        {{ ro.field('Degree of freedom', settings.get('error_degree_of_freedom')) }}
+                                                    </dl>
+                                                    {% endcall %}
                                                 </div>
-                                                <div class="form-group">
-                                                    <label class="form-control-label"
-                                                        for="intercept_prior_standard_deviation">Prior standard deviation</label>
-                                                    <input disabled type="text"
-                                                        value="{{settings.intercept_prior_standard_deviation}}"
-                                                        id="intercept_prior_standard_deviation"
-                                                        name="intercept_prior_standard_deviation" class="form-control">
-                                                </div>
-
-                                                <h5>Covariates Main Effect</h5>
-                                                <div class="row">
-                                                    <div class="col-12"> <table class="table table-hover">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th style="width: 50%;">Name of the covariate</th>
-                                                                    <th style="width: 25%;">Main Effect Prior Mean</th>
-                                                                    <th style="width: 25%;">Main Effect Standard Deviation</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                {% for acov in all_covariates %}
-                                                                <tr>
-                                                                    <td>{{ all_covariates.get(acov).get("covariate_name") }}</td>
-                                                                    <td>{{ all_covariates.get(acov).get("main_effect_prior_mean") }}</td>
-                                                                    <td>{{ all_covariates.get(acov).get("main_effect_prior_standard_deviation") }}</td>
-                                                                </tr>
-                                                                {% endfor %}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-
-                                                <h5>Main Treatment Effects</h5>
-                                                <hr>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="treatment_prior_mean">Prior mean</label>
-                                                    <input disabled type="text" value="{{settings.treatment_prior_mean}}"
-                                                        id="treatment_prior_mean" name="treatment_prior_mean"
-                                                        class="form-control" required>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label class="form-control-label"
-                                                        for="treatment_prior_standard_deviation">Standard deviation</label>
-                                                    <input disabled type="text"
-                                                        value="{{settings.treatment_prior_standard_deviation}}"
-                                                        id="treatment_prior_standard_deviation"
-                                                        name="treatment_prior_standard_deviation" class="form-control"
-                                                        required>
-                                                </div>
-                                                
-                                                <h5>Covariates Interaction Effect</h5>
-                                                <div class="row">
-                                                    <div class="col-12"> <table class="table table-hover">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th style="width: 50%;">Name of the covariate</th>
-                                                                    <th style="width: 25%;">Interaction Effect Prior Mean</th>
-                                                                    <th style="width: 25%;">Interaction Effect Standard Deviation</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                {% for acov in all_covariates %}
-                                                                {% if all_covariates.get(acov).get("tailoring_variable") == "yes" %}
-                                                                <tr>
-                                                                    <td>{{ all_covariates.get(acov).get("covariate_name") }}</td>
-                                                                    <td>{{ all_covariates.get(acov).get("interaction_coefficient_prior_mean") }}</td>
-                                                                    <td>{{ all_covariates.get(acov).get("interaction_coefficient_prior_standard_deviation") }}</td>
-                                                                </tr>
-                                                                {% endif %}
-                                                                {% endfor %}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-
-                                                <h5>Intervention Cost</h5>
-                                                <hr>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="intervention_cost">Intervention Cost</label>
-                                                    <input disabled type="text" value="{{settings.intervention_cost}}"
-                                                        id="intervention_cost" name="intervention_cost"
-                                                        class="form-control" required>
-                                                </div>
-
-                                                <h5>Error</h5>
-                                                <hr>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="error_scale">Scale</label>
-                                                    <input disabled type="text" value="{{settings.error_scale}}"
-                                                        id="error_scale" name="error_scale"
-                                                        class="form-control" required>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label class="form-control-label"
-                                                        for="error_degree_of_freedom">Degree of freedom</label>
-                                                    <input disabled type="text"
-                                                        value="{{settings.error_degree_of_freedom}}"
-                                                        id="error_degree_of_freedom"
-                                                        name="error_degree_of_freedom" class="form-control"
-                                                        required>
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </div>
-
-
-                                <!-- [ Main Content ] end -->
-                                <div class="row">
-                                    <div class="col-sm-12">
-                                        <div class="card">
-                                            <div class="card-header">
-                                                <div class="form-group">
+                                                <div class="center-buttons">
                                                     <a href="/model/settings/main_error/{{project_uuid}}"
-                                                    class="btn btn-outline-primary" role="button">Back</a>
-                                                    <a
-                                                            href="/configuration/summary/{{project_uuid}}"
-                                                            class="btn btn-primary" role="button">Go to Configuration
-                                                        Summary
-                                                    </a>
+                                                    class="btn btn-outline-primary" role="button">&lt; Back</a>
+                                                    <a style="margin-left: 3px;" href="/configuration/summary/{{project_uuid}}"
+                                                    class="btn btn-primary" role="button">Go to Configuration Summary &gt;</a>
+                                                </div>
+                                                <div class="modified-on">
+                                                    Last save time: {{modified_on.strftime('%b %d %Y %I:%M %p')}} UTC
                                                 </div>
                                             </div>
-
                                         </div>
                                     </div>
                                 </div>

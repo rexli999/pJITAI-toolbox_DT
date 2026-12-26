@@ -3,7 +3,10 @@
 {% block title %} Intervention - Summary {% endblock %}
 
 <!-- Specific CSS goes HERE -->
-{% block stylesheets %}{% endblock stylesheets %}
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/readonly_summary.css">
+{% endblock stylesheets %}
+{% import 'includes/readonly_summary.html' as ro %}
 
 {% block content %}
 
@@ -34,111 +37,46 @@
                                         <div class="card">
                                             <div class="card-header">
 
-                                                <h5>Proximal Outcome</h5>
-                                                <hr>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="proximal_outcome_name">Proximal outcome name</label>
-                                                    <input disabled value="{{settings.get('proximal_outcome_name','')}}"
-                                                        type="text" id="proximal_outcome_name"
-                                                        name="proximal_outcome_name" class="form-control"
-                                                        placeholder="Proximal outcome name" required>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="proximal_outcome_description">Proximal outcome description</label>
-                                                    <input disabled value="{{settings.get('proximal_outcome_description','')}}"
-                                                        type="text" id="proximal_outcome_description"
-                                                        name="proximal_outcome_description" class="form-control"
-                                                        placeholder="Proximal outcome description..." required>
-                                                </div>
+                                                <div class="col-lg-12">
+                                                    {{ ro.banner() }}
 
-                                                <h5>Intervention Options</h5>
-                                                <hr>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="intervention_option_a">Intervention Option A (Higher Intensity) name</label>
-                                                    <input disabled value="{{settings.get('intervention_option_a','')}}"
-                                                        type="text" id="intervention_option_a"
-                                                        name="intervention_option_a" class="form-control"
-                                                        placeholder="Option A" required>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="intervention_option_b">Intervention
-                                                        Option B (Lower Intensity) name</label>
-                                                    <input disabled value="{{settings.get('intervention_option_b','')}}"
-                                                        type="text" id="intervention_option_b"
-                                                        name="intervention_option_b" class="form-control"
-                                                        placeholder="Option B" required>
-                                                </div>
+                                                    {% call ro.section('Proximal Outcome', '/intervention/settings/proximal_outcome/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Proximal outcome name', settings.get('proximal_outcome_name')) }}
+                                                        {{ ro.field('Proximal outcome description', settings.get('proximal_outcome_description'), multiline=true) }}
+                                                    </dl>
+                                                    {% endcall %}
 
-                                                <h5>Decision Point</h5>
-                                                <hr>
-                                                <div class="form-group">
+                                                    {% call ro.section('Intervention Options', '/intervention/settings/intervention_option/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Option A (higher intensity)', settings.get('intervention_option_a')) }}
+                                                        {{ ro.field('Option B (lower intensity)', settings.get('intervention_option_b')) }}
+                                                    </dl>
+                                                    {% endcall %}
 
-                                                    <select disabled id="decision_point_frequency"
-                                                            name="decision_point_frequency" class="form-select"
-                                                            aria-label="Default select example">
-                                                        {% for n in range(1,25) %}
-                                                        <option {% if settings.decision_point_frequency==n|string %}
-                                                                selected{% endif %} value="{{n}}">{{n}}
-                                                        </option>
-                                                        {% endfor %}
-                                                    </select> times per
-                                                    <select disabled id="decision_point_frequency_time"
-                                                            name="decision_point_frequency_time" class="form-select"
-                                                            aria-label="Default select example">
-                                                        {% for tm in decision_point_frequency_time %}
-                                                        <option {% if settings.decision_point_frequency_time==tm %}
-                                                                selected{% endif %} value="{{tm}}">{{tm}}
-                                                        </option>
-                                                        {% endfor %}
-                                                    </select>
-                                                </div>
+                                                    {% call ro.section('Decision Points', '/intervention/settings/decision_point/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        <dt>Frequency</dt>
+                                                        <dd>
+                                                            {% if settings.get('decision_point_frequency') and settings.get('decision_point_frequency_time') %}
+                                                                {% set n = settings.get('decision_point_frequency') %}{{ n }} {{ 'time' if n|string == '1' else 'times' }} per {{ settings.get('decision_point_frequency_time')|lower }}
+                                                            {% else %}<span class="ro-empty">Not provided</span>{% endif %}
+                                                        </dd>
+                                                    </dl>
+                                                    {% endcall %}
 
-                                                <h5>Intervention Probability</h5>
-                                                <hr>
-                                                <div class="form-group">
-                                                    <label class="form-control-label"
-                                                        for="intervention_probability_lower_bound">Intervention probability lower bound (when eligible)</label>
-                                                    <div class="input-group mb-3">
-                                                        <input disabled
-                                                            value="{{settings.intervention_probability_lower_bound}}"
-                                                            type="text" id="intervention_probability_lower_bound"
-                                                            name="intervention_probability_lower_bound"
-                                                            class="form-control" required>
+                                                    {% call ro.section('Intervention Probability', '/intervention/settings/intervention_probability/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Lower bound (when eligible)', settings.get('intervention_probability_lower_bound')) }}
+                                                        {{ ro.field('Upper bound (when eligible)', settings.get('intervention_probability_upper_bound')) }}
+                                                    </dl>
+                                                    {% endcall %}
 
-                                                    </div>
-
-                                                </div>
-                                                <div class="form-group">
-                                                    <label class="form-control-label"
-                                                        for="intervention_probability_upper_bound">Intervention probability upper bound (when eligible)</label>
-                                                    <div class="input-group mb-3">
-                                                        <input disabled
-                                                            value="{{settings.intervention_probability_upper_bound}}"
-                                                            type="text" id="intervention_probability_upper_bound"
-                                                            name="intervention_probability_upper_bound"
-                                                            class="form-control" required>
-
-                                                    </div>
-
-                                                </div>
-
-                                                <h5>Update Schedule</h5>
-                                                <hr>
-                                                <div class="form-group">
-                                                    <label class="form-control-label" for="update_time">When should the
-                                                        pJITAI update?</label>
-                                                    <div class="input-group">
-                                                        <select id="update_day" name="update_day" class="form-control"
-                                                                disabled>
-                                                            {% for udur in update_duration%}
-                                                            <option id="update_day_option"{% if settings.update_day==udur %} selected{% endif %}
-                                                                    value="{{udur}}">{{udur}}
-                                                            </option>
-                                                            {%endfor%}
-
-                                                        </select>
-                                                    </div>
-
+                                                    {% call ro.section('Algorithm Update Schedule', '/intervention/settings/update_schedule/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('When the pJITAI updates', settings.get('update_day')) }}
+                                                    </dl>
+                                                    {% endcall %}
                                                 </div>
                                                 <div class="center-buttons">                                                    
                                                     <a href="/intervention/settings/update_schedule/{{project_uuid}}"
@@ -148,7 +86,7 @@
                                                             class="btn btn-primary" role="button">Go to Model Settings &gt;
                                                     </button>
                                                 </div>
-                                                <div class="form-group">
+                                                <div class="modified-on">
                                                     Last save time: {{modified_on.strftime('%b %d %Y %I:%M %p')}} UTC
                                                 </div>
                                             </div>
@@ -192,12 +130,4 @@
 {% endblock content %}
 
 <!-- Specific Page JS goes HERE  -->
-{% block javascripts %}
-
-<script>
-var a = localStorage.getItem("update_day_option");
-
-document.getElementById("update_day_option").value = a; 
-</script>
-
-{% endblock javascripts %}
+{% block javascripts %}{% endblock javascripts %}

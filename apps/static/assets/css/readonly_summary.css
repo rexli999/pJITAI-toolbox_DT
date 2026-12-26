@@ -1,0 +1,39 @@
+/* Read-only summary pages (General / Intervention / Model Settings).
+   Shows saved values as a report instead of greyed-out form fields,
+   so it is clear nothing on the page can be edited. */
+.ro-banner {
+    display: flex; gap: .75rem; align-items: flex-start;
+    background: #f4f6f8; border: 1px solid #dfe3e8; border-left: 4px solid #8a96a3;
+    border-radius: 4px; padding: .75rem 1rem; margin-bottom: 1.5rem; color: #3f4d5a;
+}
+.ro-banner .fa-lock { color: #8a96a3; margin-top: .2rem; }
+.ro-section { border-top: 1px solid #e6e9ed; padding: 1rem 0 .25rem; }
+.ro-section:first-of-type { border-top: none; padding-top: 0; }
+.ro-section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .5rem; }
+.ro-section-head h5 { margin: 0; }
+.ro-edit { font-size: .85rem; white-space: nowrap; }
+.ro-list {
+    display: grid; grid-template-columns: minmax(180px, 28%) 1fr;
+    column-gap: 1.5rem; row-gap: .6rem; margin: 0;
+}
+.ro-list dt { font-weight: 500; color: #6b7785; }
+.ro-list dd { margin: 0; color: #1f2d3a; font-size: 1rem; }
+.ro-multiline { white-space: pre-line; }
+.ro-empty { color: #9aa5b1; font-style: italic; }
+.ro-members { list-style: none; padding: 0; margin: 0; }
+.ro-members li + li { margin-top: .25rem; }
+.ro-you {
+    display: inline-block; font-size: .75rem; padding: 0 .4rem; margin-left: .25rem;
+    border-radius: 3px; background: #e7f6fe; color: #0379b0;
+}
+.ro-table { width: 100%; margin: 0; border-collapse: collapse; }
+.ro-table th {
+    font-weight: 500; color: #6b7785; text-align: left;
+    border-bottom: 1px solid #e6e9ed; padding: .4rem .75rem .4rem 0;
+}
+.ro-table td { color: #1f2d3a; padding: .45rem .75rem .45rem 0; border-bottom: 1px solid #f0f2f4; }
+.ro-table tr:last-child td { border-bottom: none; }
+@media (max-width: 640px) {
+    .ro-list { grid-template-columns: 1fr; row-gap: .15rem; }
+    .ro-list dd { margin-bottom: .6rem; }
+}

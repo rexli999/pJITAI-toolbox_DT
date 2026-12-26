@@ -877,8 +877,8 @@ def generate_formula(project_uuid, is_summary_page, add_red_note, cov_id=None, c
     border_epsilon = "6px" if is_error else "1px"
     
     htmll = f"""<div class="rightsidebluetextbox">
-                    <div class="row" style="display: flex; flex-direction: row; ">
-                        <div class="col" style="flex: 6;">
+                    <div class="formula-layout">
+                        <div class="formula-eq">
                             <span style="background-color: #E5F3FF; border: 1px solid #888; padding: 5px; border-radius: 3px; font-size:14px;">{proximal_outcome_name}</span> ~
                             <br><br><span style="background-color: #FFF8E5; border: {border_alpha} solid #888; padding: 5px; border-radius: 3px; font-size:14px;"> α<sub>0</sub> </span>
                             
@@ -895,7 +895,7 @@ def generate_formula(project_uuid, is_summary_page, add_red_note, cov_id=None, c
                             ALPHA_VARS 
                             BETA_VARS
                         </div>
-                        <div class="col" style="flex: 4;">
+                        <div class="formula-keys">
                             {keys}
                         </div>
                     </div>

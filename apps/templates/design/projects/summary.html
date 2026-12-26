@@ -3,7 +3,10 @@
 {% block title %} Project - Summary {% endblock %}
 
 <!-- Specific CSS goes HERE -->
-{% block stylesheets %}{% endblock stylesheets %}
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/readonly_summary.css">
+{% endblock stylesheets %}
+{% import 'includes/readonly_summary.html' as ro %}
 
 {% block content %}
 
@@ -34,56 +37,41 @@
                                         <div class="card">
                                             <div class="card-header">
                                                 <div class="col-lg-12">
-                                                    <h5>General Information</h5>
-                                                    <hr>
-                                                    <div class="form-group">
-                                                        <label class="form-control-label" for="project_name">Project name</label>
-                                                        <input disabled type="text" name="project_name" id="project_name"
-                                                            value="{{general_settings.get('project_name','')}}" required
-                                                            class="form-control" placeholder="Name of the project">
-                                                    </div>
+                                                    {{ ro.banner() }}
 
-                                                    <div class="form-group">
-                                                        <label class="form-control-label" for="project_description">Project description</label>
-                                                        <textarea disabled name="project_description" id="project_description"
-                                                                required rows="4" class="form-control"
-                                                                placeholder="Description of the project ...">{{general_settings.get('project_description','')}}</textarea>
-                                                    </div>
+                                                    {% set gs = general_settings %}
+                                                    {% call ro.section('General Information', '/projects/settings/general/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Project name', gs.get('project_name')) }}
+                                                        {{ ro.field('Project description', gs.get('project_description'), multiline=true) }}
+                                                        {{ ro.field('Name of the intervention component', gs.get('intervention_component_name')) }}
+                                                    </dl>
+                                                    {% endcall %}
 
-                                                    <div class="form-group">
-                                                        <label class="form-control-label" for="team_members">Team members</label>
-                                                        <ul>
+                                                    {% call ro.section('Team Members', '/projects/settings/team_members/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        <dt>Team members</dt>
+                                                        <dd>
                                                             {% if team_members %}
+                                                            <ul class="ro-members">
                                                                 {% for t in team_members %}
                                                                     {% if t.email == this_user %}
-                                                                        <li>{{t.displayname}} ({{this_user}}) - You</li>
+                                                                        <li>{{t.displayname}} ({{this_user}}) <span class="ro-you">You</span></li>
                                                                     {% else %}
                                                                         <li>{{t.displayname}} ({{t.email}})</li>
                                                                     {% endif %}
                                                                 {% endfor %}
-                                                            {% endif %}
-                                                        </ul>
-                                                    </div>
+                                                            </ul>
+                                                            {% else %}<span class="ro-empty">None added</span>{% endif %}
+                                                        </dd>
+                                                    </dl>
+                                                    {% endcall %}
 
-                                                    <div class="form-group">
-                                                        <label class="form-control-label" for="intervention_component_name">Name
-                                                            of the intervention component</label>
-                                                        <input disabled type="text" name="intervention_component_name"
-                                                            id="intervention_component_name"
-                                                            value="{{general_settings.get('intervention_component_name','')}}"
-                                                            required class="form-control"
-                                                            placeholder="Name of the intervention component">
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label class="form-control-label" for="personalization_method">Personalization
-                                                            method</label>
-
-                                                        <select id="personalization_method" class="form-control" disabled>
-                                                            <option selected>
-                                                                {{general_settings.get('personalization_method','Error')}}
-                                                            </option>
-                                                        </select>
-                                                    </div>
+                                                    {% call ro.section('Personalization Method', '/projects/settings/personalization_method/' ~ project_uuid) %}
+                                                    <dl class="ro-list">
+                                                        {{ ro.field('Personalization method', gs.get('personalization_method'), empty='Not chosen') }}
+                                                    </dl>
+                                                    {% endcall %}
                                                 </div>
                                                 <div class="center-buttons">
                                                     <a href="/projects/settings/personalization_method/{{project_uuid}}"

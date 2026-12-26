@@ -10776,6 +10776,9 @@ div.code-toolbar > .toolbar span:hover {
         margin-top: 30px;
         border: 1px solid #d6d6d6;
     }
+/* Equation (left) and Keys (right) inside the formula box: equal widths. */
+.formula-layout { display: flex; gap: 1rem; align-items: flex-start; }
+.formula-eq, .formula-keys { flex: 1 1 0; min-width: 0; }
 
  .text_white{
          color: #000;
