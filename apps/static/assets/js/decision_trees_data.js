@@ -6,13 +6,13 @@ window.TREES = {
         "id": "start",
         "kind": "decision",
         "label": "Variables standardization",
-        "detail": "<p>Have all covariates and the proximal outcome been approximately standardized so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
+        "detail": "<p>Have all covariates and the proximal outcome been <b>approximately standardized<\/b> so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
       },
       {
         "id": "mrt_data_present",
         "kind": "decision",
         "label": "Both intervention options and tailoring variables present in MRT data",
-        "detail": "<p>Consider whether both intervention options are sufficiently comparable to those planned for your pJITAI and whether the MRT data contain the tailoring variable or measurements from which it can be derived.<\/p><p>If both intervention options are represented and the tailoring variable is available or can be derived, with sufficient observations and variation in the tailoring variable across both intervention options, you can use the MRT data to estimate how the treatment effect varies with the tailoring variable and inform the corresponding prior distribution.<\/p><p>If either intervention option or the tailoring variable is unavailable, or the available data are insufficient to reliably estimate the interaction effect, consider using a standard default prior.<\/p>"
+        "detail": "<p>Consider whether both intervention options are sufficiently comparable to those planned for your pJITAI and whether the MRT data contain the tailoring variable or measurements from which it can be derived.<\/p><p>If both intervention options are <b>represented<\/b> and the tailoring variable is <b>available or can be derived<\/b>, with sufficient observations and variation in the tailoring variable across both intervention options, you can use the MRT data to estimate how the treatment effect varies with the tailoring variable and inform the corresponding prior distribution.<\/p><p>If either intervention option or the tailoring variable is <b>unavailable<\/b>, or the available data are <b>insufficient<\/b> to reliably estimate the interaction effect, consider using a <b>standard default prior<\/b>.<\/p>"
       },
       {
         "id": "method_choice",
@@ -24,7 +24,7 @@ window.TREES = {
         "id": "stop",
         "kind": "instruction",
         "label": "Stop 😵",
-        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For ordinal covariates, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p>Binary variables do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
+        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For <b>ordinal covariates<\/b>, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p><b>Binary variables<\/b> do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
       },
       {
         "id": "simple",
@@ -36,7 +36,7 @@ window.TREES = {
         "id": "complex",
         "kind": "instruction",
         "label": "Fit participant-specific regression models using MRT data",
-        "detail": "<p>To obtain prior means and standard deviations, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.<\/p><p>For a step-by-step walkthrough, see the <a href=\"https://example.com/pjitai-prior-tutorial\">code tutorial on fitting person-specific regression models<\/a>.<\/p>"
+        "detail": "<p>To obtain prior means and standard deviations, we suggest you fit <b>person-specific regression models<\/b>, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.<\/p><p>For a <b>step-by-step walkthrough<\/b>, see the <a href=\"https://example.com/pjitai-prior-tutorial\">code tutorial on fitting person-specific regression models<\/a>.<\/p>"
       },
       {
         "id": "strong",
@@ -54,13 +54,13 @@ window.TREES = {
         "id": "mrt_prior",
         "kind": "instruction",
         "label": "Set the prior from the covariate interaction effect estimates of the MRT regression models",
-        "detail": "<ul><li>Prior mean: proxied by the average of the estimated interaction effect regression coefficients across individuals.<\/li><li>Prior variance: proxied by the sample variance of the interaction effect regression coefficient.<\/li><\/ul><p>You may set the Prior Standard Deviation to ½ of the standard deviation of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.<\/p><p>For other ways to set priors, please refer to HeartSteps, Oralytics and MiWaves.<\/p>"
+        "detail": "<ul><li><b>Prior mean:<\/b> proxied by the average of the estimated interaction effect regression coefficients across individuals.<\/li><li><b>Prior variance:<\/b> proxied by the sample variance of the interaction effect regression coefficient.<\/li><\/ul><p>You may set the Prior Standard Deviation to <b>½ of the standard deviation<\/b> of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.<\/p><p>For other ways to set priors, please refer to <a href=\"https://dl.acm.org/doi/abs/10.1145/3381007\">HeartSteps<\/a>, <a href=\"https://arxiv.org/abs/2406.13127\">Oralytics<\/a> and <a href=\"https://arxiv.org/abs/2408.15076\">MiWaves<\/a>.<\/p>"
       },
       {
         "id": "manual_correction",
         "kind": "instruction",
         "label": "Optional manual correction by researchers’ scientific and clinical knowledge",
-        "detail": "<p>Review the prior means estimated from your MRT data and assess how much confidence you have in the prior evidence. Consider the following factors:<\/p><ul><li>The sample size and statistical uncertainty of the estimates.<\/li><li>The extent to which previous findings are transferable to your target population and intervention context.<\/li><li>Whether the direction and magnitude of the estimated effects are consistent with existing scientific and clinical knowledge.<\/li><\/ul><p>Manually adjust the prior means when scientifically justified. If the available evidence is insufficient to support a positive or negative effect, consider setting the corresponding prior mean to 0.<\/p><p>Example: In developing a pJITAI for oral self-care behaviors (Shetty, 2022), the research team obtained a negative estimate of the main treatment effect from MRT data involving nine participants, suggesting that sending messages would reduce oral self-care behaviors. The team considered this finding inconsistent with their scientific understanding and believed that the negative estimate was likely attributable to the small sample size. Given insufficient evidence to support either a positive or negative treatment effect, they decided to set the prior mean to 0, rather than initialize the algorithm with an expectation of a negative treatment effect.<\/p><p>For further discussion on these considerations, see “Designing a pJITAI: A Step-by-Step Illustration” in \"Personalizing Just-in-Time Adaptive Interventions (pJITAIs): Conceptual and Methodological Considerations.\"<\/p>",
+        "detail": "<p>Review the prior means estimated from your MRT data and assess how much confidence you have in the prior evidence. Consider the following factors:<\/p><ul><li>The sample size and statistical uncertainty of the estimates.<\/li><li>The extent to which previous findings are transferable to your target population and intervention context.<\/li><li>Whether the direction and magnitude of the estimated effects are consistent with existing scientific and clinical knowledge.<\/li><\/ul><p>Manually adjust the prior means when scientifically justified. If the available evidence is insufficient to support a positive or negative effect, consider setting the corresponding prior mean to 0.<\/p><p><b>Example:<\/b> In developing a pJITAI for oral self-care behaviors (Shetty, 2022), the research team obtained a negative estimate of the main treatment effect from MRT data involving nine participants, suggesting that sending messages would reduce oral self-care behaviors. The team considered this finding inconsistent with their scientific understanding and believed that the negative estimate was likely attributable to the small sample size. Given insufficient evidence to support either a positive or negative treatment effect, they decided to set the prior mean to 0, rather than initialize the algorithm with an expectation of a negative treatment effect.<\/p><p>For further discussion on these considerations, see “Designing a pJITAI: A Step-by-Step Illustration” in \"Personalizing Just-in-Time Adaptive Interventions (pJITAIs): Conceptual and Methodological Considerations.\"<\/p>",
         "tone": "optional"
       }
     ],
@@ -155,13 +155,13 @@ window.TREES = {
         "id": "start",
         "kind": "decision",
         "label": "Variables standardization",
-        "detail": "<p>Have all covariates and the proximal outcome been approximately standardized so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
+        "detail": "<p>Have all covariates and the proximal outcome been <b>approximately standardized<\/b> so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
       },
       {
         "id": "mrt_data_present",
         "kind": "decision",
         "label": "Covariate available in MRT data",
-        "detail": "<p>Consider whether the MRT data contain the covariate or measurements from which the covariate can be derived.<\/p><p>If the covariate is available or can be derived from the MRT data, and there are sufficient observations and variation in the covariate, you can use the data to estimate its main effect and inform the corresponding prior distribution.<\/p><p>If the covariate is unavailable or the available data are insufficient to reliably estimate its main effect, consider using a standard default prior.<\/p>"
+        "detail": "<p>Consider whether the MRT data contain the covariate or measurements from which the covariate can be derived.<\/p><p>If the covariate is <b>available or can be derived<\/b> from the MRT data, and there are sufficient observations and variation in the covariate, you can use the data to estimate its main effect and inform the corresponding prior distribution.<\/p><p>If the covariate is <b>unavailable<\/b> or the available data are <b>insufficient<\/b> to reliably estimate its main effect, consider using a <b>standard default prior<\/b>.<\/p>"
       },
       {
         "id": "method_choice",
@@ -173,7 +173,7 @@ window.TREES = {
         "id": "stop",
         "kind": "instruction",
         "label": "Stop 😵",
-        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For ordinal covariates, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p>Binary variables do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
+        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For <b>ordinal covariates<\/b>, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p><b>Binary variables<\/b> do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
       },
       {
         "id": "simple",
@@ -185,7 +185,7 @@ window.TREES = {
         "id": "complex",
         "kind": "instruction",
         "label": "Fit participant-specific regression models using MRT data",
-        "detail": "<p>To obtain prior means and standard deviations, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.<\/p><p>For a step-by-step walkthrough, see the <a href=\"https://example.com/pjitai-prior-tutorial\">code tutorial on fitting person-specific regression models<\/a>.<\/p>"
+        "detail": "<p>To obtain prior means and standard deviations, we suggest you fit <b>person-specific regression models<\/b>, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.<\/p><p>For a <b>step-by-step walkthrough<\/b>, see the <a href=\"https://example.com/pjitai-prior-tutorial\">code tutorial on fitting person-specific regression models<\/a>.<\/p>"
       },
       {
         "id": "strong",
@@ -203,13 +203,13 @@ window.TREES = {
         "id": "mrt_prior",
         "kind": "instruction",
         "label": "Set the prior from the covariate main effect estimates of the MRT regression models",
-        "detail": "<ul><li>Prior mean: proxied by the average of the estimated regression coefficients of covariates across individuals.<\/li><li>Prior variance: proxied by the sample variance of regression coefficient of covariates.<\/li><\/ul><p>You may set the Prior Standard Deviation to ½ of the standard deviation of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.<\/p><p>For other ways to set priors, please refer to HeartSteps, Oralytics and MiWaves.<\/p>"
+        "detail": "<ul><li><b>Prior mean:<\/b> proxied by the average of the estimated regression coefficients of covariates across individuals.<\/li><li><b>Prior variance:<\/b> proxied by the sample variance of regression coefficient of covariates.<\/li><\/ul><p>You may set the Prior Standard Deviation to <b>½ of the standard deviation<\/b> of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.<\/p><p>For other ways to set priors, please refer to <a href=\"https://dl.acm.org/doi/abs/10.1145/3381007\">HeartSteps<\/a>, <a href=\"https://arxiv.org/abs/2406.13127\">Oralytics<\/a> and <a href=\"https://arxiv.org/abs/2408.15076\">MiWaves<\/a>.<\/p>"
       },
       {
         "id": "manual_correction",
         "kind": "instruction",
         "label": "Optional manual correction by researchers’ scientific and clinical knowledge",
-        "detail": "<p>Review the prior means estimated from your MRT data and assess how much confidence you have in the prior evidence. Consider the following factors:<\/p><ul><li>The sample size and statistical uncertainty of the estimates.<\/li><li>The extent to which previous findings are transferable to your target population and intervention context.<\/li><li>Whether the direction and magnitude of the estimated effects are consistent with existing scientific and clinical knowledge.<\/li><\/ul><p>Manually adjust the prior means when scientifically justified. If the available evidence is insufficient to support a positive or negative effect, consider setting the corresponding prior mean to 0.<\/p><p>Example: In developing a pJITAI for oral self-care behaviors (Shetty, 2022), the research team obtained a negative estimate of the main treatment effect from MRT data involving nine participants, suggesting that sending messages would reduce oral self-care behaviors. The team considered this finding inconsistent with their scientific understanding and believed that the negative estimate was likely attributable to the small sample size. Given insufficient evidence to support either a positive or negative treatment effect, they decided to set the prior mean to 0, rather than initialize the algorithm with an expectation of a negative treatment effect.<\/p><p>For further discussion on these considerations, see “Designing a pJITAI: A Step-by-Step Illustration” in \"Personalizing Just-in-Time Adaptive Interventions (pJITAIs): Conceptual and Methodological Considerations.\"<\/p>",
+        "detail": "<p>Review the prior means estimated from your MRT data and assess how much confidence you have in the prior evidence. Consider the following factors:<\/p><ul><li>The sample size and statistical uncertainty of the estimates.<\/li><li>The extent to which previous findings are transferable to your target population and intervention context.<\/li><li>Whether the direction and magnitude of the estimated effects are consistent with existing scientific and clinical knowledge.<\/li><\/ul><p>Manually adjust the prior means when scientifically justified. If the available evidence is insufficient to support a positive or negative effect, consider setting the corresponding prior mean to 0.<\/p><p><b>Example:<\/b> In developing a pJITAI for oral self-care behaviors (Shetty, 2022), the research team obtained a negative estimate of the main treatment effect from MRT data involving nine participants, suggesting that sending messages would reduce oral self-care behaviors. The team considered this finding inconsistent with their scientific understanding and believed that the negative estimate was likely attributable to the small sample size. Given insufficient evidence to support either a positive or negative treatment effect, they decided to set the prior mean to 0, rather than initialize the algorithm with an expectation of a negative treatment effect.<\/p><p>For further discussion on these considerations, see “Designing a pJITAI: A Step-by-Step Illustration” in \"Personalizing Just-in-Time Adaptive Interventions (pJITAIs): Conceptual and Methodological Considerations.\"<\/p>",
         "tone": "optional"
       }
     ],
@@ -304,13 +304,13 @@ window.TREES = {
         "id": "start",
         "kind": "decision",
         "label": "Variables standardization",
-        "detail": "<p>Have all covariates and the proximal outcome been approximately standardized so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
+        "detail": "<p>Have all covariates and the proximal outcome been <b>approximately standardized<\/b> so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
       },
       {
         "id": "stop",
         "kind": "instruction",
         "label": "Stop 😵",
-        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For ordinal covariates, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p>Binary variables do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
+        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For <b>ordinal covariates<\/b>, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p><b>Binary variables<\/b> do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
       },
       {
         "id": "set_both",
@@ -322,23 +322,23 @@ window.TREES = {
         "id": "freedom",
         "kind": "instruction",
         "label": "Determine degree of freedom, ν",
-        "detail": ""
+        "detail": "The degrees of freedom control the uncertainty about this error variance. Higher degree of freedom means the model is more certain that the error variance is close to the specified prior error variance, σ<sub>0<\/sub><sup>2<\/sup>."
       },
       {
         "id": "scale",
         "kind": "instruction",
         "label": "Determine scale, σ₀²",
-        "detail": ""
+        "detail": "<p>This parameter describes the approximate scale of the standard deviation of the error term. In other words, it reflects how much you expect the observed proximal outcomes to deviate from the model’s predictions.<\/p><p>A smaller value indicates that you expect the observed proximal outcomes to be relatively close to the model’s predictions. The algorithm may interpret observed deviations as more informative for updating the regression coefficients.<\/p><p>A larger value indicates that you expect substantial variability in the proximal outcomes beyond what can be explained by the model. The algorithm may attribute more of the observed deviations to random variability rather than changes in the regression coefficients.<\/p>"
       },
       {
         "id": "likelihood_confidence",
-        "kind": "instruction",
+        "kind": "decision",
         "label": "Likelihood of extreme residuals and confidence in the prior error variance",
-        "detail": "<p>The degree of freedom The degrees of freedom control the uncertainty about this error variance. Higher degree of freedom means the model is more certain that the error variance is close to the specified prior error variance, \\(\\sigma_0^2\\).<\/p><p>Consider the following two factors when specifying this value:<\/p><p>Likelihood of outliers: If unusual proximal outcomes are likely to occur (e.g., unusually high 30-minute step counts in a physical activity intervention), consider a lower value of ν, such as 5. A lower value results in an error distribution with heavier tails (Student’s t-distribution), allowing the model to better accommodate extreme observations. A higher value results in an error distribution closer to a Normal distribution, assigning relatively little probability to extreme errors.<\/p><p>Confidence in the prior error variance: A higher value of ν gives greater weight to the specified prior error variance, allowing it to influence the algorithm for a longer period. If you have relatively high confidence in your specified prior error variance, consider a higher value of ν.<\/p><p>One approach to specifying ν is to set it to the approximate number of decision points after which the error variance estimated from newly collected data should receive greater weight than the prior error variance. For example, if you want the prior error variance to have greater influence during the first five days of intervention delivery, with five decision points per day, consider setting ν = 25.<\/p>"
+        "detail": "<p>Consider the following two factors when specifying this value:<\/p><p><b>Likelihood of outliers:<\/b> If unusual proximal outcomes are likely to occur (e.g., unusually high 30-minute step counts in a physical activity intervention), consider a lower value of ν, such as 5. A lower value results in an error distribution with heavier tails (Student’s t-distribution), allowing the model to better accommodate extreme observations. A higher value results in an error distribution closer to a Normal distribution, assigning relatively little probability to extreme errors.<\/p><p><b>Confidence in the prior error variance:<\/b> A higher value of ν gives greater weight to the specified prior error variance, allowing it to influence the algorithm for a longer period. If you have relatively high confidence in your specified prior error variance, consider a higher value of ν.<\/p><p>One approach to specifying ν is to set it to the approximate number of decision points after which the error variance estimated from newly collected data should receive greater weight than the prior error variance. For example, if you want the prior error variance to have greater influence during the first five days of intervention delivery, with five decision points per day, consider setting ν = 25.<\/p>"
       },
       {
         "id": "method_determination",
-        "kind": "instruction",
+        "kind": "decision",
         "label": "Method Determination",
         "detail": "There are two ways to set the prior for the intercept, ε. They differ in how much work they take and how closely the prior is tailored to your own intervention design."
       },
@@ -364,13 +364,13 @@ window.TREES = {
         "id": "complex",
         "kind": "instruction",
         "label": "Fit participant-specific regression models using MRT data",
-        "detail": "<p>To obtain prior means and standard deviations, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.<\/p><p>For a step-by-step walkthrough, see the <a href=\"https://example.com/pjitai-prior-tutorial\">code tutorial on fitting person-specific regression models<\/a>.<\/p>"
+        "detail": "<p>To obtain prior means and standard deviations, we suggest you fit <b>person-specific regression models<\/b>, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.<\/p><p>For a <b>step-by-step walkthrough<\/b>, see the <a href=\"https://example.com/pjitai-prior-tutorial\">code tutorial on fitting person-specific regression models<\/a>.<\/p>"
       },
       {
         "id": "proxy",
         "kind": "instruction",
-        "label": "The prior scale is proxied by the average of the person-specific estimated residual variance from the fitted regression model",
-        "detail": ""
+        "label": "Set the prior scale from the residual variance estimates of the MRT regression models",
+        "detail": "<ul><li><b>Prior scale (σ<sub>0<\/sub><sup>2<\/sup>):<\/b> proxied by the average of the estimated residual variances of the person-specific regression models across individuals.<\/li><\/ul><p>For other ways to set priors, please refer to <a href=\"https://dl.acm.org/doi/abs/10.1145/3381007\">HeartSteps<\/a>, <a href=\"https://arxiv.org/abs/2406.13127\">Oralytics<\/a> and <a href=\"https://arxiv.org/abs/2408.15076\">MiWaves<\/a>.<\/p>"
       }
     ],
     "edges": [
@@ -402,8 +402,8 @@ window.TREES = {
         "id": "method_determination__simple",
         "from": "method_determination",
         "to": "simple",
-        "label": "",
-        "detail": "",
+        "label": "Simpler yet less tailored to your own intervention design",
+        "detail": "Use a standard default prior. Quick, but less tailored to your own intervention design.",
         "order": 1,
         "tone": "green"
       },
@@ -435,8 +435,8 @@ window.TREES = {
         "id": "method_determination__complex",
         "from": "method_determination",
         "to": "complex",
-        "label": "",
-        "detail": "",
+        "label": "More complex ⚠️ yet more tailored to your own intervention design",
+        "detail": "Derive the prior from MRT data. More tailored to your own intervention design; work with your collaborating data scientist. This method was used by the Murphy Lab in the past HeartSteps pJITAI study.",
         "order": 2,
         "tone": "orange"
       },
@@ -472,7 +472,7 @@ window.TREES = {
         "id": "start",
         "kind": "decision",
         "label": "Variables standardization",
-        "detail": "<p>Have all covariates and the proximal outcome been approximately standardized so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
+        "detail": "<p>Have all covariates and the proximal outcome been <b>approximately standardized<\/b> so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
       },
       {
         "id": "method_choice",
@@ -484,7 +484,7 @@ window.TREES = {
         "id": "stop",
         "kind": "instruction",
         "label": "Stop 😵",
-        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For ordinal covariates, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p>Binary variables do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
+        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For <b>ordinal covariates<\/b>, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p><b>Binary variables<\/b> do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
       },
       {
         "id": "simple",
@@ -496,7 +496,7 @@ window.TREES = {
         "id": "complex",
         "kind": "instruction",
         "label": "Fit participant-specific regression models using MRT data",
-        "detail": "<p>To obtain prior means and standard deviations, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.<\/p><p>For a step-by-step walkthrough, see the <a href=\"https://example.com/pjitai-prior-tutorial\">code tutorial on fitting person-specific regression models<\/a>.<\/p>"
+        "detail": "<p>To obtain prior means and standard deviations, we suggest you fit <b>person-specific regression models<\/b>, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.<\/p><p>For a <b>step-by-step walkthrough<\/b>, see the <a href=\"https://example.com/pjitai-prior-tutorial\">code tutorial on fitting person-specific regression models<\/a>.<\/p>"
       },
       {
         "id": "strong",
@@ -514,7 +514,7 @@ window.TREES = {
         "id": "mrt_prior",
         "kind": "instruction",
         "label": "Set the prior from the intercept estimates of the MRT regression models",
-        "detail": "<ul><li><b>Prior mean:<\/b> proxied by the average of the estimated intercepts across individuals.<\/li><li><b>Prior variance:<\/b> proxied by the sample variance of the intercept coefficients.<\/li><\/ul><p>You may set the Prior Standard Deviation to ½ of the standard deviation of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.<\/p><p>For other ways to set priors, please refer to HeartSteps, Oralytics and MiWaves.<\/p>"
+        "detail": "<ul><li><b>Prior mean:<\/b> proxied by the average of the estimated intercepts across individuals.<\/li><li><b>Prior variance:<\/b> proxied by the sample variance of the intercept coefficients.<\/li><\/ul><p>You may set the Prior Standard Deviation to <b>½ of the standard deviation<\/b> of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.<\/p><p>For other ways to set priors, please refer to <a href=\"https://dl.acm.org/doi/abs/10.1145/3381007\">HeartSteps<\/a>, <a href=\"https://arxiv.org/abs/2406.13127\">Oralytics<\/a> and <a href=\"https://arxiv.org/abs/2408.15076\">MiWaves<\/a>.<\/p>"
       }
     ],
     "edges": [
@@ -584,68 +584,68 @@ window.TREES = {
         "id": "start",
         "kind": "decision",
         "label": "Variables standardization",
-        "detail": "<p>Have all covariates and the proximal outcome been approximately standardized so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
+        "detail": "<p>Have all covariates and the proximal outcome been <b>approximately standardized<\/b> so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
       },
       {
         "id": "stop",
         "kind": "instruction",
         "label": "Stop 😵",
-        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For ordinal covariates, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p>Binary variables do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
+        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For <b>ordinal covariates<\/b>, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p><b>Binary variables<\/b> do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
       },
       {
         "id": "anticipate_burden",
         "kind": "decision",
         "label": "Anticipated burden or habituation from repeated intervention delivery",
-        "detail": "<p>Consider whether repeated delivery of the higher-intensity intervention is likely to increase participant burden, lead to intervention fatigue, or reduce participants’ responsiveness to the intervention over time (habituation).<\/p><p>If substantial burden or habituation is anticipated, consider specifying a positive intervention cost so that the higher-intensity intervention is delivered only when its expected additional benefit is sufficient to justify its potential cost.<\/p><p>If minimal burden or habituation is anticipated, a low or zero intervention cost may be appropriate, provided there are no other concerns associated with intervention delivery.<\/p>"
+        "detail": "<p>Consider whether repeated delivery of the higher-intensity intervention is likely to increase participant burden, lead to intervention fatigue, or reduce participants’ responsiveness to the intervention over time (habituation).<\/p><p>If burden or habituation is anticipated, consider specifying a <b>positive intervention cost<\/b> so that the higher-intensity intervention is delivered only when its expected additional benefit is sufficient to justify its potential cost.<\/p><p>If <b>minimal<\/b> burden or habituation is anticipated, a <b>low or zero intervention cost<\/b> may be appropriate, provided there are no other concerns associated with intervention delivery.<\/p>"
       },
       {
         "id": "no_burden",
         "kind": "instruction",
         "label": "Set c = 0 ⚠️",
-        "detail": "⚠️ Warning: Do you really think there is no any potential burden, fatigue, or habituation associated with sending people nudges during the day?"
+        "detail": "⚠️ <b>Warning:<\/b> Do you really think there is no any potential burden, fatigue, or habituation associated with sending people nudges during the day?"
       },
       {
         "id": "yes_burden",
         "kind": "decision",
         "label": "Relevant evidence available to inform the expected treatment effect",
-        "detail": "<p>Establishing a realistic expectation of the treatment effect provides a reference point for specifying intervention cost.<\/p><p>Begin by identifying whether existing research or data can inform the expected proximal treatment effect of delivering Intervention Option A (high intensity) versus Intervention Option B (low intensity).<\/p><p>Relevant evidence may include published research, findings from previous micro-randomized trials (MRTs), or other empirical studies involving similar interventions and proximal outcomes.<\/p>"
+        "detail": "<p>Establishing a <b>realistic expectation of the treatment effect<\/b> provides a reference point for specifying intervention cost.<\/p><p>Begin by identifying whether existing research or data can inform the expected proximal treatment effect of delivering Intervention Option A (high intensity) versus Intervention Option B (low intensity).<\/p><p>Relevant evidence may include published research, findings from previous micro-randomized trials (MRTs), or other empirical studies involving similar interventions and proximal outcomes.<\/p>"
       },
       {
         "id": "generic_effect_size",
         "kind": "instruction",
         "label": "Use generic standardized effect size benchmarks (Cohen’s d) as a starting point",
-        "detail": "<p>When relevant empirical evidence is unavailable, consider using conventional standardized effect size benchmarks (e.g., Cohen's d of 0.2, 0.5, and 0.8 for small, medium, and large effects, respectively) as reference values.<br>Consider which magnitude of effect is plausible given the nature, intensity, and duration of your intervention and the characteristics of your proximal outcome.<\/p><p>These benchmarks should serve as starting points for exploration rather than definitive indicators of realistic or meaningful treatment effects. When possible, use your domain knowledge to inform your expectations.<\/p>"
+        "detail": "<p>When relevant empirical evidence is unavailable, consider using conventional standardized effect size benchmarks (e.g., Cohen's <i>d<\/i> of <b>0.2, 0.5, and 0.8<\/b> for small, medium, and large effects, respectively) as reference values.<\/p><p>Consider which magnitude of effect is plausible given the nature, intensity, and duration of your intervention and the characteristics of your proximal outcome.<\/p><p>These benchmarks should serve as <b>starting points for exploration<\/b> rather than definitive indicators of realistic or meaningful treatment effects. When possible, use your domain knowledge to inform your expectations.<\/p>"
       },
       {
         "id": "review_evidence",
         "kind": "instruction",
         "label": "Review the existing evidence base",
-        "detail": "<p>Review relevant literature to identify what magnitude of improvement in the proximal outcome can realistically be expected from a single intervention delivery.<\/p><p>Prioritize studies with comparable intervention content, intensity, target populations, proximal outcome measures, and outcome measurement time frames.<\/p><p>If the treatment effect is reported in the original units of the proximal outcome, convert it to a standardized effect size using the standard deviation of the proximal outcome from the original study data.<\/p>"
+        "detail": "<p>Review relevant literature to identify what magnitude of improvement in the proximal outcome can realistically be expected from a single intervention delivery.<\/p><p><b>Prioritize studies with comparable<\/b> intervention content, intensity, target populations, proximal outcome measures, and outcome measurement time frames.<\/p><p>If the treatment effect is reported in the original units of the proximal outcome, convert it to a <b>standardized effect size<\/b> using the standard deviation of the proximal outcome from the original study data.<\/p>"
       },
       {
         "id": "mrt_prior",
         "kind": "instruction",
         "label": "Use previous MRT data when available",
-        "detail": "<p>If data from previous micro-randomized trials (MRTs) are available, use these data to inform the expected proximal treatment effect of delivering Intervention Option A versus Intervention Option B.<\/p><p>To obtain the coefficients estimates of βk_hat, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use ridge regression. The estimators across the individual person-specific regression can be used to inform the prior, such as using the median or mean of<br>the associated regression coefficients across the i = 1, ..., n participant.<\/p><p>Consider both the magnitude of the treatment effect and how it may vary across tailoring variable values. Exercise caution when using treatment effect estimates from small pilot studies, as these estimates may be subject to substantial statistical uncertainty.<\/p>",
+        "detail": "<p>If data from previous MRT(s) are available, use these data to inform the expected proximal treatment effect of delivering Intervention Option A versus Intervention Option B.<\/p><p>To obtain the coefficient estimates β̂<sub>k<\/sub>, we suggest you fit <b>person-specific regression models<\/b>, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators across the individual person-specific regression can be used to inform the prior, such as using the <b>median or mean<\/b> of the associated regression coefficients across participants.<\/p><p>Consider both the magnitude of the treatment effect and how it may vary across tailoring variable values. <b>Exercise caution<\/b> when using treatment effect estimates from small pilot studies, as these estimates may be subject to substantial statistical uncertainty.<\/p>",
         "tone": "optional"
       },
       {
         "id": "burden_eval",
         "kind": "instruction",
         "label": "Value-burden balance evaluation: Consider the minimum proximal outcome benefit that would justify the burden of intervention delivery",
-        "detail": "<p>Use the expected treatment effect established in the previous steps as a reference point and consider how much improvement in the proximal outcome would justify delivering Intervention Option A rather than Intervention Option B.<\/p><p>The potential additional costs associated with the higher-intensity intervention may include participant burden, interruption of daily activities, habituation, intervention fatigue, and reduced engagement over time. Consider the perspectives of intervention recipients when determining what magnitude of proximal benefit would make intervention delivery worthwhile.<\/p>"
+        "detail": "<p>Use the <b>expected treatment effect<\/b> established in the previous steps as a <b>reference point<\/b> and consider how much improvement in the proximal outcome would justify delivering Intervention Option A rather than Intervention Option B.<\/p><p>The potential additional costs associated with the higher-intensity intervention may include participant burden, interruption of daily activities, habituation, intervention fatigue, and reduced engagement over time. Consider the <b>perspectives of intervention recipients<\/b> when determining what magnitude of proximal benefit would make intervention delivery worthwhile.<\/p>"
       },
       {
         "id": "practical_eval",
         "kind": "instruction",
         "label": "Practical evaluation: Explore how intervention cost affects initial intervention delivery probabilities",
-        "detail": "<p>Use the interactive table to explore how different intervention cost values affect the initial probability of delivering Intervention Option A across different tailoring variable values, before collecting data from each participant.<\/p><p>As a starting point, explore cost values ranging from 0 (no intervention cost) to the standardized reference effect size established in the previous steps. You may also explore values beyond this range when appropriate.<\/p><p>Consider whether the resulting intervention delivery probabilities are desirable and practical given the nature of your intervention, the frequency of decision points, and the potential burden of repeated intervention delivery.<\/p><p>Keep in mind that these probabilities are based on the initial treatment effect distribution and will change as the algorithm learns from participant data.<\/p>"
+        "detail": "<p>Use the interactive table to explore how different intervention cost values affect the initial probability of delivering Intervention Option A across different tailoring variable values, before collecting data from each participant.<\/p><p>As a starting point, explore cost values ranging from <b>0<\/b> (no intervention cost) <b>to the standardized reference effect size<\/b> established in the previous steps. You may also explore values beyond this range when appropriate.<\/p><p>Consider whether the resulting intervention delivery probabilities are <b>desirable and practical<\/b> given the nature of your intervention, the frequency of decision points, and the potential burden of repeated intervention delivery.<\/p><p>Keep in mind that these probabilities are based on the initial treatment effect distribution and will change as the algorithm learns from participant data.<\/p>"
       },
       {
         "id": "final",
         "kind": "instruction",
         "label": "Select a cost value by balancing meaningful proximal benefits and practical considerations",
-        "detail": "<p>Select an intervention cost value that reflects the trade-off between achieving immediate proximal benefits and minimizing the potential negative consequences of frequent intervention delivery.<\/p><p>Consider both the minimum magnitude of proximal benefit that would make intervention delivery worthwhile and the practicality of the resulting intervention delivery probabilities.<\/p>"
+        "detail": "<p>Select an intervention cost value that reflects the <b>trade-off<\/b> between achieving immediate proximal benefits and minimizing the potential negative consequences of frequent intervention delivery.<\/p><p>Consider both the minimum magnitude of proximal benefit that would make intervention delivery worthwhile and the practicality of the resulting intervention delivery probabilities.<\/p>"
       }
     ],
     "edges": [
@@ -745,13 +745,13 @@ window.TREES = {
         "id": "start",
         "kind": "decision",
         "label": "Variables standardization",
-        "detail": "<p>Have all covariates and the proximal outcome been approximately standardized so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
+        "detail": "<p>Have all covariates and the proximal outcome been <b>approximately standardized<\/b> so that each continuous variable has a mean close to 0 and a standard deviation close to 1?<\/p><p><b>Note:<\/b> once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.<\/p>"
       },
       {
         "id": "mrt_data_present",
         "kind": "decision",
         "label": "Intervention options present in MRT data",
-        "detail": "<p>Consider whether the intervention options in the MRT are sufficiently comparable to those planned for your pJITAI in terms of intervention content, intensity, and delivery mechanism.<\/p><p>If both intervention options are represented in the MRT data, you can use the data to estimate their treatment effect contrast and inform the corresponding prior means.<\/p><p>If either intervention option is not represented, the treatment effect contrast cannot be directly estimated from the MRT data. Consider using a standard default prior.<\/p>"
+        "detail": "<p>Consider whether the intervention options in the MRT are sufficiently comparable to those planned for your pJITAI in terms of intervention content, intensity, and delivery mechanism.<\/p><p>If both intervention options are <b>represented<\/b> in the MRT data, you can use the data to estimate their treatment effect contrast and inform the corresponding prior means.<\/p><p>If either intervention option is <b>not represented<\/b>, the treatment effect contrast cannot be directly estimated from the MRT data. Consider using a <b>standard default prior<\/b>.<\/p>"
       },
       {
         "id": "method_choice",
@@ -763,7 +763,7 @@ window.TREES = {
         "id": "stop",
         "kind": "instruction",
         "label": "Stop 😵",
-        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For ordinal covariates, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p>Binary variables do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
+        "detail": "<p>Standardize your data before setting priors.<\/p><p>Apply z-score standardization to each continuous <b>covariate<\/b> and continuous <b>proximal outcome<\/b>: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.<\/p><p>For <b>ordinal covariates<\/b>, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.<\/p><p><b>Binary variables<\/b> do not need to be standardized and can remain coded as 0 and 1.<\/p><p>Once standardization is complete, return to this page to set your priors.<\/p>"
       },
       {
         "id": "simple",
@@ -775,7 +775,7 @@ window.TREES = {
         "id": "complex",
         "kind": "instruction",
         "label": "Fit participant-specific regression models using MRT data",
-        "detail": "<p>To obtain prior means and standard deviations, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.<\/p><p>For a step-by-step walkthrough, see the <a href=\"https://example.com/pjitai-prior-tutorial\">code tutorial on fitting person-specific regression models<\/a>.<\/p>"
+        "detail": "<p>To obtain prior means and standard deviations, we suggest you fit <b>person-specific regression models<\/b>, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.<\/p><p>For a <b>step-by-step walkthrough<\/b>, see the <a href=\"https://example.com/pjitai-prior-tutorial\">code tutorial on fitting person-specific regression models<\/a>.<\/p>"
       },
       {
         "id": "strong",
@@ -793,13 +793,13 @@ window.TREES = {
         "id": "mrt_prior",
         "kind": "instruction",
         "label": "Set the prior from the main treatment effect estimates of the MRT regression models",
-        "detail": "<ul><li>Prior mean: proxied by the average of the estimated main effect regression coefficients across individuals.<\/li><li>Prior variance: proxied by the sample variance of the main effect regression coefficients.<\/li><\/ul><p>You may set the Prior Standard Deviation to ½ of the standard deviation of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.<\/p><p>For other ways to set priors, please refer to HeartSteps, Oralytics and MiWaves.<\/p>"
+        "detail": "<ul><li><b>Prior mean:<\/b> proxied by the average of the estimated main effect regression coefficients across individuals.<\/li><li><b>Prior variance:<\/b> proxied by the sample variance of the main effect regression coefficients.<\/li><\/ul><p>You may set the Prior Standard Deviation to <b>½ of the standard deviation<\/b> of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.<\/p><p>For other ways to set priors, please refer to <a href=\"https://dl.acm.org/doi/abs/10.1145/3381007\">HeartSteps<\/a>, <a href=\"https://arxiv.org/abs/2406.13127\">Oralytics<\/a> and <a href=\"https://arxiv.org/abs/2408.15076\">MiWaves<\/a>.<\/p>"
       },
       {
         "id": "manual_correction",
         "kind": "instruction",
         "label": "Optional manual correction by researchers’ scientific and clinical knowledge",
-        "detail": "<p>Review the prior means estimated from your MRT data and assess how much confidence you have in the prior evidence. Consider the following factors:<\/p><ul><li>The sample size and statistical uncertainty of the estimates.<\/li><li>The extent to which previous findings are transferable to your target population and intervention context.<\/li><li>Whether the direction and magnitude of the estimated effects are consistent with existing scientific and clinical knowledge.<\/li><\/ul><p>Manually adjust the prior means when scientifically justified. If the available evidence is insufficient to support a positive or negative effect, consider setting the corresponding prior mean to 0.<\/p><p>Example: In developing a pJITAI for oral self-care behaviors (Shetty, 2022), the research team obtained a negative estimate of the main treatment effect from MRT data involving nine participants, suggesting that sending messages would reduce oral self-care behaviors. The team considered this finding inconsistent with their scientific understanding and believed that the negative estimate was likely attributable to the small sample size. Given insufficient evidence to support either a positive or negative treatment effect, they decided to set the prior mean to 0, rather than initialize the algorithm with an expectation of a negative treatment effect.<\/p><p>For further discussion on these considerations, see “Designing a pJITAI: A Step-by-Step Illustration” in \"Personalizing Just-in-Time Adaptive Interventions (pJITAIs): Conceptual and Methodological Considerations.\"<\/p>",
+        "detail": "<p>Review the prior means estimated from your MRT data and assess how much confidence you have in the prior evidence. Consider the following factors:<\/p><ul><li>The sample size and statistical uncertainty of the estimates.<\/li><li>The extent to which previous findings are transferable to your target population and intervention context.<\/li><li>Whether the direction and magnitude of the estimated effects are consistent with existing scientific and clinical knowledge.<\/li><\/ul><p>Manually adjust the prior means when scientifically justified. If the available evidence is insufficient to support a positive or negative effect, consider setting the corresponding prior mean to 0.<\/p><p><b>Example:<\/b> In developing a pJITAI for oral self-care behaviors (Shetty, 2022), the research team obtained a negative estimate of the main treatment effect from MRT data involving nine participants, suggesting that sending messages would reduce oral self-care behaviors. The team considered this finding inconsistent with their scientific understanding and believed that the negative estimate was likely attributable to the small sample size. Given insufficient evidence to support either a positive or negative treatment effect, they decided to set the prior mean to 0, rather than initialize the algorithm with an expectation of a negative treatment effect.<\/p><p>For further discussion on these considerations, see “Designing a pJITAI: A Step-by-Step Illustration” in \"Personalizing Just-in-Time Adaptive Interventions (pJITAIs): Conceptual and Methodological Considerations.\"<\/p>",
         "tone": "optional"
       }
     ],

@@ -1,5 +1,5 @@
 page,id,kind,from,to,label,detail,order,tone
-intervention_cost,start,decision,,,Variables standardization,"Have all covariates and the proximal outcome been approximately standardized so that each continuous variable has a mean close to 0 and a standard deviation close to 1?
+intervention_cost,start,decision,,,Variables standardization,"Have all covariates and the proximal outcome been **approximately standardized** so that each continuous variable has a mean close to 0 and a standard deviation close to 1?
  
 
  **Note:** once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.",,
@@ -7,52 +7,52 @@ intervention_cost,stop,instruction,,,Stop 😵,"Standardize your data before set
  
  Apply z-score standardization to each continuous **covariate** and continuous **proximal outcome**: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.
  
- For ordinal covariates, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.
+ For **ordinal covariates**, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.
 
-Binary variables do not need to be standardized and can remain coded as 0 and 1.
+**Binary variables** do not need to be standardized and can remain coded as 0 and 1.
 
 Once standardization is complete, return to this page to set your priors.",,
 intervention_cost,anticipate_burden,decision,,,Anticipated burden or habituation from repeated intervention delivery,"Consider whether repeated delivery of the higher-intensity intervention is likely to increase participant burden, lead to intervention fatigue, or reduce participants’ responsiveness to the intervention over time (habituation).
 
-If substantial burden or habituation is anticipated, consider specifying a positive intervention cost so that the higher-intensity intervention is delivered only when its expected additional benefit is sufficient to justify its potential cost.
+If burden or habituation is anticipated, consider specifying a **positive intervention cost** so that the higher-intensity intervention is delivered only when its expected additional benefit is sufficient to justify its potential cost.
 
-If minimal burden or habituation is anticipated, a low or zero intervention cost may be appropriate, provided there are no other concerns associated with intervention delivery.",,
-intervention_cost,no_burden,instruction,,,Set c = 0 ⚠️,"⚠️ Warning: Do you really think there is no any potential burden, fatigue, or habituation associated with sending people nudges during the day?",,
-intervention_cost,yes_burden,decision,,,Relevant evidence available to inform the expected treatment effect ,"Establishing a realistic expectation of the treatment effect provides a reference point for specifying intervention cost. 
+If **minimal** burden or habituation is anticipated, a **low or zero intervention cost** may be appropriate, provided there are no other concerns associated with intervention delivery.",,
+intervention_cost,no_burden,instruction,,,Set c = 0 ⚠️,"⚠️ **Warning:** Do you really think there is no any potential burden, fatigue, or habituation associated with sending people nudges during the day?",,
+intervention_cost,yes_burden,decision,,,Relevant evidence available to inform the expected treatment effect ,"Establishing a **realistic expectation of the treatment effect** provides a reference point for specifying intervention cost. 
 
 Begin by identifying whether existing research or data can inform the expected proximal treatment effect of delivering Intervention Option A (high intensity) versus Intervention Option B (low intensity). 
 
 Relevant evidence may include published research, findings from previous micro-randomized trials (MRTs), or other empirical studies involving similar interventions and proximal outcomes.",,
-intervention_cost,generic_effect_size,instruction,,,Use generic standardized effect size benchmarks (Cohen’s d) as a starting point,"When relevant empirical evidence is unavailable, consider using conventional standardized effect size benchmarks (e.g., Cohen's d of 0.2, 0.5, and 0.8 for small, medium, and large effects, respectively) as reference values.
+intervention_cost,generic_effect_size,instruction,,,Use generic standardized effect size benchmarks (Cohen’s d) as a starting point,"When relevant empirical evidence is unavailable, consider using conventional standardized effect size benchmarks (e.g., Cohen's *d* of **0.2, 0.5, and 0.8** for small, medium, and large effects, respectively) as reference values.
+
 Consider which magnitude of effect is plausible given the nature, intensity, and duration of your intervention and the characteristics of your proximal outcome.
 
-These benchmarks should serve as starting points for exploration rather than definitive indicators of realistic or meaningful treatment effects. When possible, use your domain knowledge to inform your expectations.",,
+These benchmarks should serve as **starting points for exploration** rather than definitive indicators of realistic or meaningful treatment effects. When possible, use your domain knowledge to inform your expectations.",,
 intervention_cost,review_evidence,instruction,,,Review the existing evidence base,"Review relevant literature to identify what magnitude of improvement in the proximal outcome can realistically be expected from a single intervention delivery.
 
-Prioritize studies with comparable intervention content, intensity, target populations, proximal outcome measures, and outcome measurement time frames.
+**Prioritize studies with comparable** intervention content, intensity, target populations, proximal outcome measures, and outcome measurement time frames.
 
-If the treatment effect is reported in the original units of the proximal outcome, convert it to a standardized effect size using the standard deviation of the proximal outcome from the original study data.",,
-intervention_cost,mrt_prior,instruction,,,Use previous MRT data when available,"If data from previous micro-randomized trials (MRTs) are available, use these data to inform the expected proximal treatment effect of delivering Intervention Option A versus Intervention Option B.
+If the treatment effect is reported in the original units of the proximal outcome, convert it to a **standardized effect size** using the standard deviation of the proximal outcome from the original study data.",,
+intervention_cost,mrt_prior,instruction,,,Use previous MRT data when available,"If data from previous MRT(s) are available, use these data to inform the expected proximal treatment effect of delivering Intervention Option A versus Intervention Option B.
 
-To obtain the coefficients estimates of βk_hat, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use ridge regression. The estimators across the individual person-specific regression can be used to inform the prior, such as using the median or mean of
-the associated regression coefficients across the i = 1, ..., n participant.
+To obtain the coefficient estimates β̂~k~, we suggest you fit **person-specific regression models**, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use [ridge regression](https://en.wikipedia.org/wiki/Ridge_regression). The estimators across the individual person-specific regression can be used to inform the prior, such as using the **median or mean** of the associated regression coefficients across participants.
 
-Consider both the magnitude of the treatment effect and how it may vary across tailoring variable values. Exercise caution when using treatment effect estimates from small pilot studies, as these estimates may be subject to substantial statistical uncertainty.
+Consider both the magnitude of the treatment effect and how it may vary across tailoring variable values. **Exercise caution** when using treatment effect estimates from small pilot studies, as these estimates may be subject to substantial statistical uncertainty.
 
 ",,optional
 intervention_cost,burden_eval,instruction,,,"Value-burden balance evaluation: Consider the minimum proximal outcome benefit that would justify the burden of intervention delivery
-","Use the expected treatment effect established in the previous steps as a reference point and consider how much improvement in the proximal outcome would justify delivering Intervention Option A rather than Intervention Option B.
+","Use the **expected treatment effect** established in the previous steps as a **reference point** and consider how much improvement in the proximal outcome would justify delivering Intervention Option A rather than Intervention Option B.
 
-The potential additional costs associated with the higher-intensity intervention may include participant burden, interruption of daily activities, habituation, intervention fatigue, and reduced engagement over time. Consider the perspectives of intervention recipients when determining what magnitude of proximal benefit would make intervention delivery worthwhile.",,
+The potential additional costs associated with the higher-intensity intervention may include participant burden, interruption of daily activities, habituation, intervention fatigue, and reduced engagement over time. Consider the **perspectives of intervention recipients** when determining what magnitude of proximal benefit would make intervention delivery worthwhile.",,
 intervention_cost,practical_eval,instruction,,,Practical evaluation: Explore how intervention cost affects initial intervention delivery probabilities,"Use the interactive table to explore how different intervention cost values affect the initial probability of delivering Intervention Option A across different tailoring variable values, before collecting data from each participant.
 
-As a starting point, explore cost values ranging from 0 (no intervention cost) to the standardized reference effect size established in the previous steps. You may also explore values beyond this range when appropriate.
+As a starting point, explore cost values ranging from **0** (no intervention cost) **to the standardized reference effect size** established in the previous steps. You may also explore values beyond this range when appropriate.
 
-Consider whether the resulting intervention delivery probabilities are desirable and practical given the nature of your intervention, the frequency of decision points, and the potential burden of repeated intervention delivery.
+Consider whether the resulting intervention delivery probabilities are **desirable and practical** given the nature of your intervention, the frequency of decision points, and the potential burden of repeated intervention delivery.
 
 Keep in mind that these probabilities are based on the initial treatment effect distribution and will change as the algorithm learns from participant data.",,
 intervention_cost,final,instruction,,,"Select a cost value by balancing meaningful proximal benefits and practical considerations
-","Select an intervention cost value that reflects the trade-off between achieving immediate proximal benefits and minimizing the potential negative consequences of frequent intervention delivery.
+","Select an intervention cost value that reflects the **trade-off** between achieving immediate proximal benefits and minimizing the potential negative consequences of frequent intervention delivery.
 
 Consider both the minimum magnitude of proximal benefit that would make intervention delivery worthwhile and the practicality of the resulting intervention delivery probabilities.",,
 intervention_cost,,edge,start,anticipate_burden,Standardized,,2,

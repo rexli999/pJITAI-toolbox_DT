@@ -37,6 +37,13 @@ body.dark {
   --dt-tone-orange-border: #b5653d;
 }
 
+/* Instruction line at the top of the opened card */
+.dt-intro {
+  margin: 12px 0 10px;
+  font-size: .9rem;
+  color: var(--dt-muted);
+}
+
 .dt-wrap {
   display: flex;
   gap: 16px;

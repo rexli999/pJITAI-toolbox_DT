@@ -1,21 +1,21 @@
 id,kind,from,to,label,detail,order,tone
-start,decision,,,Variables standardization,"Have all covariates and the proximal outcome been approximately standardized so that each continuous variable has a mean close to 0 and a standard deviation close to 1?
+start,decision,,,Variables standardization,"Have all covariates and the proximal outcome been **approximately standardized** so that each continuous variable has a mean close to 0 and a standard deviation close to 1?
  
 
  **Note:** once the algorithm is deployed, the proximal outcome and covariates must be standardized with the same mean and variance used in the original MRT analysis. Do not recalculate them from post-deployment data.",,
 mrt_data_present,decision,,,Intervention options present in MRT data,"Consider whether the intervention options in the MRT are sufficiently comparable to those planned for your pJITAI in terms of intervention content, intensity, and delivery mechanism.
 
-If both intervention options are represented in the MRT data, you can use the data to estimate their treatment effect contrast and inform the corresponding prior means.
+If both intervention options are **represented** in the MRT data, you can use the data to estimate their treatment effect contrast and inform the corresponding prior means.
 
-If either intervention option is not represented, the treatment effect contrast cannot be directly estimated from the MRT data. Consider using a standard default prior.",,
+If either intervention option is **not represented**, the treatment effect contrast cannot be directly estimated from the MRT data. Consider using a **standard default prior**.",,
 method_choice,decision,,,Method Determination,"There are two ways to set the prior for the main treatement effect, β~0~. They differ in how much work they take and how closely the prior is tailored to your own intervention design.",,
 stop,instruction,,,Stop 😵,"Standardize your data before setting priors.
  
  Apply z-score standardization to each continuous **covariate** and continuous **proximal outcome**: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.
  
- For ordinal covariates, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.
+ For **ordinal covariates**, you may convert each variable into a binary variable by selecting a scientifically meaningful reference level. Code values at or below the reference level as 0 and values above the reference level as 1.
 
-Binary variables do not need to be standardized and can remain coded as 0 and 1.
+**Binary variables** do not need to be standardized and can remain coded as 0 and 1.
 
 Once standardization is complete, return to this page to set your priors.",,
 simple,decision,,,Strength of Prior,"The strength of prior determines how soon the accruing data determine which intervention option is delivered. A **smaller** Prior Standard Deviation gives more weight to prior knowledge derived from the MRT, so intervention decisions will change more cautiously. This may be appropriate when you have strong confidence in the prior knowledge. Conversely, a **larger** Prior Standard Deviation allows the algorithm to personalize intervention decisions more quickly based on each participant's data, but may make these decisions more sensitive to noise, especially early in the intervention.
@@ -25,10 +25,10 @@ simple,decision,,,Strength of Prior,"The strength of prior determines how soon t
  
 
  For more detailed guidance, see the [Stan Prior Choice Recommendations](https://github.com/stan-dev/stan/wiki/prior-choice-recommendations).",,
-complex,instruction,,,Fit participant-specific regression models using MRT data,"To obtain prior means and standard deviations, we suggest you fit person-specific regression models, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use [ridge regression](https://en.wikipedia.org/wiki/Ridge_regression). The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.
+complex,instruction,,,Fit participant-specific regression models using MRT data,"To obtain prior means and standard deviations, we suggest you fit **person-specific regression models**, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use [ridge regression](https://en.wikipedia.org/wiki/Ridge_regression). The estimators as well as their variability across the individual person-specific regression can be used to inform the prior.
  
 
- For a step-by-step walkthrough, see the [code tutorial on fitting person-specific regression models](https://example.com/pjitai-prior-tutorial).",,
+ For a **step-by-step walkthrough**, see the [code tutorial on fitting person-specific regression models](https://example.com/pjitai-prior-tutorial).",,
 strong,instruction,,,"Generic moderately
  informative prior:
  Set prior dist
@@ -37,12 +37,12 @@ weak,instruction,,,"Generic weakly
  informative prior:
  Set prior dist
  N(0, 10)",Set the **Prior Mean** to 0 and the **Prior Standard Deviation** to 3.16.,,
-mrt_prior,instruction,,,Set the prior from the main treatment effect estimates of the MRT regression models,"- Prior mean: proxied by the average of the estimated main effect regression coefficients across individuals.
-- Prior variance: proxied by the sample variance of the main effect regression coefficients.
+mrt_prior,instruction,,,Set the prior from the main treatment effect estimates of the MRT regression models,"- **Prior mean:** proxied by the average of the estimated main effect regression coefficients across individuals.
+- **Prior variance:** proxied by the sample variance of the main effect regression coefficients.
 
-You may set the Prior Standard Deviation to ½ of the standard deviation of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.
+You may set the Prior Standard Deviation to **½ of the standard deviation** of the individual estimates of this regression coefficient. The smaller you set the Prior Standard Deviation, the more evidence is required from the data that this particular coefficient is actually not zero.
 
-For other ways to set priors, please refer to HeartSteps, Oralytics and MiWaves.",,
+For other ways to set priors, please refer to [HeartSteps](https://dl.acm.org/doi/abs/10.1145/3381007), [Oralytics](https://arxiv.org/abs/2406.13127) and [MiWaves](https://arxiv.org/abs/2408.15076).",,
 manual_correction,instruction,,,Optional manual correction by researchers’ scientific and clinical knowledge,"Review the prior means estimated from your MRT data and assess how much confidence you have in the prior evidence. Consider the following factors:
 - The sample size and statistical uncertainty of the estimates.
 - The extent to which previous findings are transferable to your target population and intervention context.
@@ -50,7 +50,7 @@ manual_correction,instruction,,,Optional manual correction by researchers’ sci
 
 Manually adjust the prior means when scientifically justified. If the available evidence is insufficient to support a positive or negative effect, consider setting the corresponding prior mean to 0.
 
-Example: In developing a pJITAI for oral self-care behaviors (Shetty, 2022), the research team obtained a negative estimate of the main treatment effect from MRT data involving nine participants, suggesting that sending messages would reduce oral self-care behaviors. The team considered this finding inconsistent with their scientific understanding and believed that the negative estimate was likely attributable to the small sample size. Given insufficient evidence to support either a positive or negative treatment effect, they decided to set the prior mean to 0, rather than initialize the algorithm with an expectation of a negative treatment effect.
+**Example:** In developing a pJITAI for oral self-care behaviors (Shetty, 2022), the research team obtained a negative estimate of the main treatment effect from MRT data involving nine participants, suggesting that sending messages would reduce oral self-care behaviors. The team considered this finding inconsistent with their scientific understanding and believed that the negative estimate was likely attributable to the small sample size. Given insufficient evidence to support either a positive or negative treatment effect, they decided to set the prior mean to 0, rather than initialize the algorithm with an expectation of a negative treatment effect.
 
 For further discussion on these considerations, see “Designing a pJITAI: A Step-by-Step Illustration” in ""Personalizing Just-in-Time Adaptive Interventions (pJITAIs): Conceptual and Methodological Considerations.""",,optional
 ,edge,start,mrt_data_present,Standardized,,2,
