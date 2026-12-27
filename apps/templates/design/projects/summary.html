@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/readonly_summary.css">
 {% endblock stylesheets %}
 {% import 'includes/readonly_summary.html' as ro %}
+{% import 'includes/settings_summaries.html' as ss %}
 
 {% block content %}
 
@@ -39,39 +40,7 @@
                                                 <div class="col-lg-12">
                                                     {{ ro.banner() }}
 
-                                                    {% set gs = general_settings %}
-                                                    {% call ro.section('General Information', '/projects/settings/general/' ~ project_uuid) %}
-                                                    <dl class="ro-list">
-                                                        {{ ro.field('Project name', gs.get('project_name')) }}
-                                                        {{ ro.field('Project description', gs.get('project_description'), multiline=true) }}
-                                                        {{ ro.field('Name of the intervention component', gs.get('intervention_component_name')) }}
-                                                    </dl>
-                                                    {% endcall %}
-
-                                                    {% call ro.section('Team Members', '/projects/settings/team_members/' ~ project_uuid) %}
-                                                    <dl class="ro-list">
-                                                        <dt>Team members</dt>
-                                                        <dd>
-                                                            {% if team_members %}
-                                                            <ul class="ro-members">
-                                                                {% for t in team_members %}
-                                                                    {% if t.email == this_user %}
-                                                                        <li>{{t.displayname}} ({{this_user}}) <span class="ro-you">You</span></li>
-                                                                    {% else %}
-                                                                        <li>{{t.displayname}} ({{t.email}})</li>
-                                                                    {% endif %}
-                                                                {% endfor %}
-                                                            </ul>
-                                                            {% else %}<span class="ro-empty">None added</span>{% endif %}
-                                                        </dd>
-                                                    </dl>
-                                                    {% endcall %}
-
-                                                    {% call ro.section('Personalization Method', '/projects/settings/personalization_method/' ~ project_uuid) %}
-                                                    <dl class="ro-list">
-                                                        {{ ro.field('Personalization method', gs.get('personalization_method'), empty='Not chosen') }}
-                                                    </dl>
-                                                    {% endcall %}
+                                                    {{ ss.general(general_settings or {}, team_members, this_user, project_uuid) }}
                                                 </div>
                                                 <div class="center-buttons">
                                                     <a href="/projects/settings/personalization_method/{{project_uuid}}"

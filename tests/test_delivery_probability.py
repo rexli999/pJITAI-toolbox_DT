@@ -59,18 +59,21 @@ def test_clipping_and_no_bounds():
     assert intervention_probability(**small, lower=0.1, upper=0.9) == 0.1
 
 
-def test_read_prior_orders_betas_like_the_table_and_squares_sds():
+def test_read_prior_orders_betas_like_the_table_and_converts_sds():
     prior = read_prior(project(TWO_COVS))
     assert prior["missing"] == []
     assert prior["mu"] == [0.2, 0.1, -0.3]            # beta_0, Location, Stress
-    assert prior["var"] == pytest.approx([0.25, 0.04, 0.16])
+    assert prior["sd"] == [0.5, 0.2, 0.4]
+    # Eq. A.7: sigma_k^2 = SD^2 / sigma0^2 * (nu - 2) / nu, with sigma0^2 = 1.5 and nu = 5
+    assert prior["var"] == pytest.approx([sd * sd / 1.5 * 3 / 5 for sd in (0.5, 0.2, 0.4)])
     assert prior["sigma0_sq"] == 1.5                   # the Scale is sigma0^2 itself
     assert (prior["nu"], prior["lower"], prior["upper"]) == (5, 0.1, 0.9)
 
 
 @pytest.mark.parametrize("model, expected_label", [
     ({"error_scale": ""}, "Error: scale (σ₀²)"),
-    ({"error_degree_of_freedom": "0"}, "Error: degrees of freedom (ν)"),
+    ({"error_degree_of_freedom": "0"}, "Error: degrees of freedom (ν), at least 5"),
+    ({"error_degree_of_freedom": "4.9"}, "Error: degrees of freedom (ν), at least 5"),
     ({"treatment_prior_standard_deviation": "-1"}, "Main Treatment Effect: standard deviation"),
     ({"treatment_prior_mean": "abc"}, "Main Treatment Effect: prior mean"),
 ])
@@ -109,3 +112,17 @@ def test_blank_cost_counts_as_zero():
     pd = project()
     assert build_cost_table(pd, cost="")["rows"][0]["prob"] == \
         build_cost_table(pd, cost="0")["rows"][0]["prob"]
+
+
+@pytest.mark.parametrize("scale, nu", [("1", "5"), ("1.5", "5"), ("4", "10")])
+def test_entered_sd_is_the_coefficients_marginal_sd(scale, nu):
+    """With no tailoring variables Delta = beta_0, whose prior SD must be the entered 0.5."""
+    prior = read_prior(project(model={"error_scale": scale, "error_degree_of_freedom": nu}))
+    _, s = location_scale([], prior["mu"], prior["var"], prior["sigma0_sq"])
+    assert t.std(prior["nu"], scale=s) == pytest.approx(0.5)
+
+
+def test_error_scale_does_not_change_the_probability():
+    probs = {build_cost_table(project(TWO_COVS, model={"error_scale": sc}), cost="0.1")["rows"][4]["prob"]
+             for sc in ("0.5", "1", "4")}
+    assert len({round(p, 12) for p in probs}) == 1

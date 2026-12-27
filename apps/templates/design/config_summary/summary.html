@@ -3,69 +3,17 @@
 {% block title %} Results {% endblock %}
 
 <!-- Specific CSS goes HERE -->
-{% block stylesheets %}{% endblock stylesheets %}
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/readonly_summary.css">
+<link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/cost_table.css">
+<style>
+    .cs-summary-body { margin-top: 1rem; }
+</style>
+{% endblock stylesheets %}
+{% import 'includes/readonly_summary.html' as ro %}
+{% import 'includes/settings_summaries.html' as ss %}
 
 {% block content %}
-
-<script type="text/javascript">
-function get_prob(abc){
-            let prob_field = document.getElementById("probability_field");
-            console.log(abc)
-            const num_covariates = parseInt("{{tailoring_covs_num}}") ;
-            data_obj = {}
-            cov_field_names = {{ tailoring_covs_names|safe }} ;
-            console.log(cov_field_names)
-            for (let i = 0; i < num_covariates; i++) {
-                cov_field = document.getElementById("personalization_method".concat(String(i)));
-                cov_field_name = cov_field_names[i];
-                data_obj[cov_field_name] = cov_field.value;
-                } 
-            console.log(data_obj);
-            var devices = "";
-            $.ajax({
-                async: true,
-                type:"GET",
-                url : "/get_probability/{{project_uuid}}",
-                data: data_obj,
-                success : function(response) {
-                    devices = response;
-                    prob_field.textContent = devices;
-                },
-                error: function() {
-                    alert('Error occured');
-                }
-            });
-           console.log(devices);
-        }
-    $(document).ready(function() {
-        
-
-        //LOAD DEVICES
-        $('#add_sensor').click(function() {
-            var devices = "";
-            $.ajax({
-                type:"GET",
-                url : "/get_probability",
-                async: false,
-                success : function(response) {
-                    devices = response;
-                    return response;
-                },
-                error: function() {
-                    alert('Error occured');
-                }
-            });
-           console.log(devices);
-    
-        });
-    });
-
-
-
-
-    
-
-        </script>
 
 <!-- [ Main Content ] start -->
 <div class="grid-container">
@@ -83,81 +31,71 @@ function get_prob(abc){
                                             <div class="card-header">
                                                 <h3>Configuration Summary</h3>
                                             </div>
-
                                         </div>
                                     </div>
                                 </div>
+
+                                {# The settings of the three earlier sections, closed at first; the same
+                                   content as their own summary pages (includes/settings_summaries.html) #}
                                 <div class="row">
                                     <div class="col-sm-12">
-
-                                        <div class="row">
-                                            <div class="col-sm-12">
-                                                <div class="card">
-                                                    <div class="card-header">
-                                                        <h5>Initial intervention probability</h5>
-                                                        <div class="rightsidebluetextbox" style="margin-top:0px;">
-                                                            <h6>
-                                                                Based on the information you entered on the previous screens,<br>
-                                                                the probability of providing <span
-                                                                    style="background-color: #eeece9; color:#f85e5e;"> {{intervention_option_a}}</span> (Intervention Option A)
-                                                                given <span
-                                                                style="background-color: #eeece9; color:#f85e5e;">the tailoring variable values in the box below</span>  is:
-                                                            </h6>
-                                                            <h1 class="text-center"><span id="probability_field">{{probability}}</span></h1>
+                                        {{ ro.banner() }}
+                                        {% for key, title in [('general', 'General Settings'), ('intervention', 'Intervention Settings'), ('model', 'Model Settings')] %}
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <div class="col-lg-12">
+                                                    <details id="cs-{{ key }}">
+                                                        <summary class="resources-summary">{{ title }}</summary>
+                                                        <div class="cs-summary-body">
+                                                            {% if key == 'general' %}
+                                                            {{ ss.general(general_settings, team_members, this_user, project_uuid) }}
+                                                            {% elif key == 'intervention' %}
+                                                            {{ ss.intervention(intervention_settings, project_uuid) }}
+                                                            {% else %}
+                                                            {{ ss.model(model_settings, all_covariates, project_uuid) }}
+                                                            {% endif %}
                                                         </div>
+                                                    </details>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
 
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h5>Initial Delivery Probability of Intervention Option A</h5>
+                                                <div class="rightsidebluetextbox" style="margin-top:0px;">
+                                                    <p class="mb-0">
+                                                        Based on the settings above, the table shows the initial probability of delivering
+                                                        Intervention Option A{% if intervention_option_a %} (<b>{{ intervention_option_a }}</b>){% endif %}
+                                                        for each combination of tailoring variable values, before any data are collected from the participant.
+                                                    </p>
+                                                </div>
 
-                                                        <div style="margin-top: 2%;">
-                                                            <h5>Tailoring variable values (play with the values!)</h5>
-                                                            <div class="rightsidebluetextbox" style="margin-top:0px;">
-                                                                <h6> Input different possible tailoring variable values to see how the intervention probability would 
-                                                                    change with different tailoring-variable values.</h6>
-                                                                <hr>
-                                                                {% for i in range(tailoring_covs_num) %}
-                                                                <div class="form-group">
-                                                                    <label class="form-control-label" for="personalization_method{{i}}">{{ tailoring_covs_names[i] }}
-                                                                    </label>
-                                                                    <input type="text" onchange="get_prob(this)" 
-                                                                            value="{{project_details.location_location}}"
-                                                                            id="personalization_method{{i}}" name="personalization_method"
-                                                                            class="form-control" required>
-                                                                </div>
-                                                                <p>{{ tailoring_covs_description[i] }}</p>
-                                                                <hr>
-                                                                {% endfor %}
-                
-                
-                                                            </div>
-                                                        </div>
+                                                {% include 'includes/cost_table.html' %}
 
-                                                        <p>
-                                                        <ul>
-                                                            <li><b>Note 1</b>:This is the initial probability of delivering Intervention Option A.
-                                                                The intervention probability will change (be personalized) as data accrues during the study but will
-                                                                never go
-                                                                below
-                                                                <span id="configuration_note_low_bound">{{settings.get("intervention_probability_lower_bound")|float}}</span>
-                                                                or above
-                                                                <span id="configuration_note_high_bound">{{settings.get("intervention_probability_upper_bound")|float}}</span>
-                                                                given the lower and upper bounds you set to the probability of sending Intervention Option A.
+                                                <p style="margin-top: 1rem;">
+                                                    <b>Note</b>: This is the initial probability of delivering Intervention Option A.
+                                                    The intervention probability will change (be personalized) as data accrues during the study but will
+                                                    never go below
+                                                    <span id="configuration_note_low_bound">{{settings.get("intervention_probability_lower_bound")|float}}</span>
+                                                    or above
+                                                    <span id="configuration_note_high_bound">{{settings.get("intervention_probability_upper_bound")|float}}</span>
+                                                    given the lower and upper bounds you set to the probability of sending Intervention Option A.
+                                                </p>
 
-                                                            </li>
-                                                            <li><b>Note 2</b>: This page is just a test environment for you to check the effect of your design choices. 
-                                                                Your inputs here do not change the actual
-                                                                design of your pJITAI algorithm.
-                                                            </li>
-                                                        </ul>
-                                                        </p>
-                                                        <div class="center-buttons">
-                                                            <a href="/model/settings/summary/{{project_uuid}}"
-                                                            class="btn btn-outline-primary" role="button">Back</a>
-                                                            <a style="margin-left: 3px" href="/configuration/final/{{project_uuid}}" class="btn btn-primary"
-                                                            role="button">Next</a>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            Last save time: {{modified_on.strftime('%b %d %Y %I:%M %p')}} UTC
-                                                        </div>
-                                                    </div>
+                                                <div class="center-buttons">
+                                                    <a href="/model/settings/summary/{{project_uuid}}"
+                                                    class="btn btn-outline-primary" role="button">Back</a>
+                                                    <a style="margin-left: 3px" href="/configuration/final/{{project_uuid}}" class="btn btn-primary"
+                                                    role="button">Next</a>
+                                                </div>
+                                                <div class="form-group">
+                                                    Last save time: {{modified_on.strftime('%b %d %Y %I:%M %p')}} UTC
                                                 </div>
                                             </div>
                                         </div>

@@ -1,0 +1,201 @@
+{#- Settings summaries shared by the section summary pages (General / Intervention / Model
+    Settings) and the Configuration Summary, which shows all three in collapsible cards.
+    Import with {% import 'includes/settings_summaries.html' as ss %} and link
+    {{ config.ASSETS_ROOT }}/css/readonly_summary.css in the stylesheets block. -#}
+{% import 'includes/readonly_summary.html' as ro %}
+
+{# gs: general_settings; this_user: the signed-in user's email, marked "You" #}
+{% macro general(gs, team_members, this_user, project_uuid) -%}
+    {% call ro.section('General Information', '/projects/settings/general/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('Project name', gs.get('project_name')) }}
+        {{ ro.field('Project description', gs.get('project_description'), multiline=true) }}
+        {{ ro.field('Name of the intervention component', gs.get('intervention_component_name')) }}
+    </dl>
+    {% endcall %}
+
+    {% call ro.section('Team Members', '/projects/settings/team_members/' ~ project_uuid) %}
+    <dl class="ro-list">
+        <dt>Team members</dt>
+        <dd>
+            {% if team_members %}
+            <ul class="ro-members">
+                {% for t in team_members %}
+                    {% if t.email == this_user %}
+                        <li>{{t.displayname}} ({{this_user}}) <span class="ro-you">You</span></li>
+                    {% else %}
+                        <li>{{t.displayname}} ({{t.email}})</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+            {% else %}<span class="ro-empty">None added</span>{% endif %}
+        </dd>
+    </dl>
+    {% endcall %}
+
+    {% call ro.section('Personalization Method', '/projects/settings/personalization_method/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('Personalization method', gs.get('personalization_method'), empty='Not chosen') }}
+    </dl>
+    {% endcall %}
+{%- endmacro %}
+
+{# settings: intervention_settings #}
+{% macro intervention(settings, project_uuid) -%}
+    {% call ro.section('Proximal Outcome', '/intervention/settings/proximal_outcome/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('Proximal outcome name', settings.get('proximal_outcome_name')) }}
+        {{ ro.field('Proximal outcome description', settings.get('proximal_outcome_description'), multiline=true) }}
+    </dl>
+    {% endcall %}
+
+    {% call ro.section('Intervention Options', '/intervention/settings/intervention_option/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('Option A (higher intensity)', settings.get('intervention_option_a')) }}
+        {{ ro.field('Option B (lower intensity)', settings.get('intervention_option_b')) }}
+    </dl>
+    {% endcall %}
+
+    {% call ro.section('Decision Points', '/intervention/settings/decision_point/' ~ project_uuid) %}
+    <dl class="ro-list">
+        <dt>Frequency</dt>
+        <dd>
+            {% if settings.get('decision_point_frequency') and settings.get('decision_point_frequency_time') %}
+                {% set n = settings.get('decision_point_frequency') %}{{ n }} {{ 'time' if n|string == '1' else 'times' }} per {{ settings.get('decision_point_frequency_time')|lower }}
+            {% else %}<span class="ro-empty">Not provided</span>{% endif %}
+        </dd>
+    </dl>
+    {% endcall %}
+
+    {% call ro.section('Intervention Probability', '/intervention/settings/intervention_probability/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('Lower bound (when eligible)', settings.get('intervention_probability_lower_bound')) }}
+        {{ ro.field('Upper bound (when eligible)', settings.get('intervention_probability_upper_bound')) }}
+    </dl>
+    {% endcall %}
+
+    {% call ro.section('Algorithm Update Schedule', '/intervention/settings/update_schedule/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('When the pJITAI updates', settings.get('update_day')) }}
+    </dl>
+    {% endcall %}
+{%- endmacro %}
+
+{# settings: model_settings; all_covariates: covariates sorted by created_on #}
+{% macro model(settings, all_covariates, project_uuid) -%}
+    {% call ro.section('Proximal Outcome Attributes', '/model/settings/standardized_proximal_outcome/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('Minimum allowed value', settings.get('min_proximal_outcome')) }}
+        {{ ro.field('Maximum allowed value', settings.get('max_proximal_outcome')) }}
+    </dl>
+    {% endcall %}
+
+    {% call ro.section('Covariates', '/covariates/settings/all/' ~ project_uuid) %}
+    {% if all_covariates %}
+    <table class="ro-table">
+        <thead>
+            <tr>
+                <th style="width: 40%;">Name of the covariate</th>
+                <th style="width: 20%;">Tailoring variable?</th>
+                <th style="width: 20%;">Minimum allowed value</th>
+                <th style="width: 20%;">Maximum allowed value</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for acov in all_covariates %}
+            {% set c = all_covariates.get(acov) %}
+            <tr>
+                <td>{{ ro.value(c.get('covariate_name')) }}</td>
+                <td>{{ ro.value(c.get('tailoring_variable')|capitalize if c.get('tailoring_variable') else none) }}</td>
+                <td>{{ ro.value(c.get('covariate_min_val')) }}</td>
+                <td>{{ ro.value(c.get('covariate_max_val')) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <span class="ro-empty">No covariates defined</span>
+    {% endif %}
+    {% endcall %}
+
+    {% call ro.section('Intercept', '/model/settings/intercept/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('Prior mean', settings.get('intercept_prior_mean')) }}
+        {{ ro.field('Prior standard deviation', settings.get('intercept_prior_standard_deviation')) }}
+    </dl>
+    {% endcall %}
+
+    {% call ro.section('Covariates Main Effect', '/covariates/settings/covariate_main_effect/' ~ project_uuid) %}
+    {% if all_covariates %}
+    <table class="ro-table">
+        <thead>
+            <tr>
+                <th style="width: 40%;">Name of the covariate</th>
+                <th style="width: 30%;">Prior mean</th>
+                <th style="width: 30%;">Prior standard deviation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for acov in all_covariates %}
+            {% set c = all_covariates.get(acov) %}
+            <tr>
+                <td>{{ ro.value(c.get('covariate_name')) }}</td>
+                <td>{{ ro.value(c.get('main_effect_prior_mean')) }}</td>
+                <td>{{ ro.value(c.get('main_effect_prior_standard_deviation')) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <span class="ro-empty">No covariates defined</span>
+    {% endif %}
+    {% endcall %}
+
+    {% call ro.section('Main Treatment Effect', '/model/settings/main_treatment_effect/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('Prior mean', settings.get('treatment_prior_mean')) }}
+        {{ ro.field('Prior standard deviation', settings.get('treatment_prior_standard_deviation')) }}
+    </dl>
+    {% endcall %}
+
+    {% call ro.section('Covariates Interaction Effect', '/covariates/settings/covariate_interaction_effect/' ~ project_uuid) %}
+    {% set tailoring = [] %}
+    {% for acov in all_covariates %}{% if all_covariates.get(acov).get('tailoring_variable') == 'yes' %}{% set _ = tailoring.append(acov) %}{% endif %}{% endfor %}
+    {% if tailoring %}
+    <table class="ro-table">
+        <thead>
+            <tr>
+                <th style="width: 40%;">Name of the covariate</th>
+                <th style="width: 30%;">Prior mean</th>
+                <th style="width: 30%;">Prior standard deviation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for acov in tailoring %}
+            {% set c = all_covariates.get(acov) %}
+            <tr>
+                <td>{{ ro.value(c.get('covariate_name')) }}</td>
+                <td>{{ ro.value(c.get('interaction_coefficient_prior_mean')) }}</td>
+                <td>{{ ro.value(c.get('interaction_coefficient_prior_standard_deviation')) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <span class="ro-empty">No tailoring covariates, so no interaction effects</span>
+    {% endif %}
+    {% endcall %}
+
+    {% call ro.section('Error', '/model/settings/main_error/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('Scale', settings.get('error_scale')) }}
+        {{ ro.field('Degree of freedom', settings.get('error_degree_of_freedom')) }}
+    </dl>
+    {% endcall %}
+
+    {% call ro.section('Intervention Cost', '/model/settings/intervention_cost/' ~ project_uuid) %}
+    <dl class="ro-list">
+        {{ ro.field('Intervention cost', settings.get('intervention_cost')) }}
+    </dl>
+    {% endcall %}
+{%- endmacro %}

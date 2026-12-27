@@ -1,0 +1,17 @@
+/* Delivery-probability table (includes/cost_table.html), on the Intervention Cost page
+   and the Configuration Summary. */
+/* Delivery-probability table: scrolls inside its box (rows grow as 3^k), header stays put. */
+.cost-table-section { margin-top: 1.5rem; }
+.cost-table-title { font-size: 1rem; font-weight: 600; color: #212529; margin-bottom: 0.75rem; }
+.cost-table-scroll { max-height: 400px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 6px; }
+.cost-table { margin-bottom: 0; font-size: 14px; }
+.cost-table td, .cost-table th { padding: 0.45rem 0.75rem; }  /* theme default is 1.05rem */
+.cost-table thead th { white-space: normal; }  /* theme sets nowrap; long headers must wrap */
+.cost-table thead th.num { min-width: 140px; }
+.cost-table thead th { position: sticky; top: 0; z-index: 1; background: #f4f7fa;
+                       font-weight: 600; vertical-align: bottom; border-bottom-width: 1px; }
+.cost-table thead th .cost-var-name { display: block; font-weight: 700; color: #212529; }
+.cost-table thead th .cost-var-kicker { display: block; font-weight: 400; font-size: 12px; color: #6c757d; }
+.cost-table td.num, .cost-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cost-table-note ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+.cost-table-note { margin-top: 0.5rem; font-size: 12px; color: #6c757d; }

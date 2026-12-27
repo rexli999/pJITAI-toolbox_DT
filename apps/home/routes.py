@@ -43,7 +43,6 @@ from apps.home import blueprint
 from apps.home.helper import get_project_details, update_general_settings, update_intervention_settings, \
     update_model_settings, update_covariates_settings, add_menu, get_project_menu_pages, get_all_users, \
     update_general_settings_team_members, delete_general_settings_team_members, add_project_logs
-from apps.home.summary_page_probability import compute_probability
 from apps.home.delivery_probability import build_cost_table
 from apps.api.models import Comment
 from apps.api.sql_helper import get_comments, get_all_comments
@@ -514,6 +513,14 @@ def model_settings(setting_type, project_uuid):
                 update_covariates_settings(data={k_new_name: v}, project_details_obj=project_details_obj, cov_id=cov_id)
             else:
                 model_fields[k] = v
+        # The Error page's input allows nothing below 5 for the degrees of freedom; keep
+        # that true for anything else that posts it.
+        if "error_degree_of_freedom" in model_fields:
+            try:
+                if float(model_fields["error_degree_of_freedom"]) < 5:
+                    model_fields["error_degree_of_freedom"] = "5"
+            except ValueError:
+                pass
         if model_fields:
             update_model_settings(model_fields, project_details_obj)
         project_details, project_details_obj = get_project_details(project_uuid, user_id)
@@ -722,24 +729,6 @@ def delete_covariate(project_uuid, cov_id=None):
     return redirect("/covariates/settings/all/" + project_uuid)
 
 
-@blueprint.route('/get_probability/<project_uuid>', methods=['GET'])
-@login_required
-def get_probability(project_uuid):
-    user_id = current_user.get_id()
-    project_details, project_details_obj = get_project_details(project_uuid, user_id)
-    req_data = request.values
-    print(f'get_probability called {project_uuid} {req_data}')
-    tailoring_cov_data = {}
-    for x in req_data:
-        tailoring_cov_data[x] = req_data[x]
-    print(f'computing probability for {tailoring_cov_data}')
-    prob = compute_probability(project_details, tailoring_cov_data) 
-    prob = round(prob, 2)
-    print(f'returning NEW probability {prob}')
-    # call Hsin-Yu method and get the response
-    return f'{prob}%'
-
-
 @blueprint.route('/configuration/<config_type>/<project_uuid>', methods=['GET', 'POST'])
 @login_required
 def configuration_summary(config_type, project_uuid):
@@ -764,10 +753,6 @@ def configuration_summary(config_type, project_uuid):
     comments_for_that_page = get_comments(project_uuid, page_name)
     user = user_id
 
-    #test
-    project_details['location_location'] = 0
-    # end test
-
     if project_details.get("covariates"):
         modified_on = project_details.get("modified_on", "")
     # Call Hsin-Yu method here @Anand. Add a new paramenter in render summary
@@ -776,42 +761,22 @@ def configuration_summary(config_type, project_uuid):
     # Add menu
     add_menu(user_id, project_uuid, request.path)
     if config_type == "summary":
-        prox_name = project_details.get('intervention_settings').get('intervention_option_a')
-        print(f'INTERVENTION_OPTION_A {prox_name}')
-
-        intervention_option_a = prox_name
-        covs = project_details.get('covariates') 
-        tailoring_covs_names = []
-        tailoring_covs_description = []
-
-        for cov in covs:
-            if covs.get(cov).get('tailoring_variable') == 'yes':
-                cov_name = covs.get(cov).get('covariate_name')
-                cov_desc = f"Min: {covs.get(cov).get('covariate_min_val')}, Max: {covs.get(cov).get('covariate_max_val')}, Notes: {covs.get(cov).get('notes')}"
-                tailoring_covs_names.append(cov_name)
-                tailoring_covs_description.append(cov_desc)
-        
-        data_for_prob = {}
-        for x in tailoring_covs_names:
-            data_for_prob[x] = 0
-        
-        print(f'SUMMARY data for computing probability = {data_for_prob}')
-        try:
-            prob = compute_probability(project_details, data_for_prob)
-            prob_str = str(prob) + '%'
-        except ValueError as e:
-            print(f'SUMMARY could not compute probability: {e}')
-            prob_str = f'N/A - {e}. Please complete the earlier settings pages.'
-
-
+        # The three settings summaries (collapsible cards) and the delivery-probability
+        # table at the saved intervention cost, as on the Intervention Cost page.
+        general_settings = project_details.get("general_settings") or {}
+        intervention_settings = project_details.get("intervention_settings") or {}
+        model_settings = project_details.get("model_settings") or {}
+        all_covariates = dict(sorted((project_details.get("covariates") or {}).items(),
+                                     key=lambda item: item[1].get("created_on", "")))
+        intervention_cost = model_settings.get("intervention_cost")
         return render_template("design/config_summary/summary.html", segment="configuration_summary", settings=settings,
-                               project_details=project_details,
-                               intervention_option_a=intervention_option_a,
-                               tailoring_covs_num = len(tailoring_covs_names),
-                               tailoring_covs_names = tailoring_covs_names,
-                               tailoring_covs_description = tailoring_covs_description,
-                               all_menus=all_menus, menu_number=16, modified_on=modified_on, project_uuid=project_uuid, 
-                               probability=prob_str, comments_for_that_page=comments_for_that_page, all_comments=all_comments, user=user, page_name=page_name, full_url=full_url)
+                               intervention_option_a=intervention_settings.get("intervention_option_a", ""),
+                               general_settings=general_settings, team_members=general_settings.get("team_members", []),
+                               this_user=current_user.email, intervention_settings=intervention_settings,
+                               model_settings=model_settings, all_covariates=all_covariates,
+                               cost_table=build_cost_table(project_details, project_uuid, intervention_cost),
+                               all_menus=all_menus, menu_number=16, modified_on=modified_on, project_uuid=project_uuid,
+                               comments_for_that_page=comments_for_that_page, all_comments=all_comments, user=user, page_name=page_name, full_url=full_url)
     elif config_type == "final":
         return render_template("design/config_summary/final.html", segment="configuration_final", settings=settings,
                                all_menus=all_menus, menu_number=18, modified_on=modified_on, project_uuid=project_uuid,

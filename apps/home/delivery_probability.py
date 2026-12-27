@@ -17,9 +17,16 @@ bounds set on the Intervention Probability page. This is the first-decision-poin
 Eq. (A5) in the pJITAI JBI paper. The page computes the same thing in JavaScript as the
 cost changes (studentTSf in intervention_cost.html); this module gives the first values.
 
-Settings are read as the pages label them: the entered "Standard deviation" of a prior is
-sigma_k (so sigma_k^2 is its square), and the Error page's "Scale" is sigma0^2 itself.
-Note that compute_probability (summary_page_probability.py) reads both differently.
+The entered "Standard deviation" of a prior is the coefficient's actual (marginal) prior SD,
+not the multiplier sigma_k (decided 2026-12-27). Marginally beta_k ~ t_nu(mu_k, sigma0 sigma_k),
+whose SD is sigma0 sigma_k sqrt(nu / (nu - 2)), so Eq. (A.7) gives the multiplier:
+
+    sigma_k^2 = SD_k^2 / sigma0^2 * (nu - 2) / nu.
+
+The Error page's "Scale" is sigma0^2 itself. It cancels out of s(x), which becomes
+sqrt((nu - 2) / nu * sum_k SD_k^2 x_k^2), but it is still a required setting.
+nu must be at least 5 (the Error page enforces it), so nu - 2 > 0.
+The Configuration Summary shows the same table, fixed at the saved cost.
 """
 import itertools
 import math
@@ -48,7 +55,7 @@ def tailoring_covariates(project_details):
 def read_prior(project_details, project_uuid=""):
     """Prior hyperparameters for Delta(x), with beta_0 first, then each tailoring variable.
 
-    Returns mu and var (sigma_k^2) lists, sigma0_sq, nu, the clipping bounds lower and
+    Returns mu, sd (the entered marginal SDs) and var (the multipliers sigma_k^2, from Eq. A.7) lists, sigma0_sq, nu, the clipping bounds lower and
     upper (None when unset), and missing: (label, url) for each blank or invalid setting.
     When missing is non-empty the probability can't be computed.
     """
@@ -59,9 +66,9 @@ def read_prior(project_details, project_uuid=""):
     inter_url = f"/covariates/settings/covariate_interaction_effect/{project_uuid}"
     error_url = f"/model/settings/main_error/{project_uuid}"
 
-    def need(value, label, url, positive=False):
+    def need(value, label, url, positive=False, minimum=None):
         x = _number(value)
-        if x is None or (positive and x <= 0):
+        if x is None or (positive and x <= 0) or (minimum is not None and x < minimum):
             missing.append((label, url))
             return None
         return x
@@ -77,12 +84,17 @@ def read_prior(project_details, project_uuid=""):
                        f"Covariates Interaction Effect: standard deviation for {name}",
                        inter_url, positive=True))
     sigma0_sq = need(model.get("error_scale"), "Error: scale (σ₀²)", error_url, positive=True)
-    nu = need(model.get("error_degree_of_freedom"), "Error: degrees of freedom (ν)", error_url,
-              positive=True)
+    nu = need(model.get("error_degree_of_freedom"), "Error: degrees of freedom (ν), at least 5",
+              error_url, minimum=5)
 
     lower = _number(intervention.get("intervention_probability_lower_bound"))
     upper = _number(intervention.get("intervention_probability_upper_bound"))
-    return {"mu": mu, "var": [None if s is None else s * s for s in sd],
+    # Eq. (A.7): the multiplier sigma_k^2 that gives beta_k the entered marginal SD
+    if sigma0_sq is None or nu is None:
+        var = [None] * len(sd)
+    else:
+        var = [None if s is None else s * s / sigma0_sq * (nu - 2) / nu for s in sd]
+    return {"mu": mu, "sd": sd, "var": var,
             "sigma0_sq": sigma0_sq, "nu": nu, "lower": lower, "upper": upper,
             "missing": missing}
 

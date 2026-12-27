@@ -4,6 +4,7 @@
 
 <!-- Specific CSS goes HERE -->
 {% block stylesheets %}
+<link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/cost_table.css">
 <style>
     /* Intervention cost slider. Thumb is 18px wide, so its centre travels from 9px to
        (width - 9px); the tick row is inset by the same 9px so ticks line up with it. */
@@ -38,21 +39,6 @@
     .cost-tick:first-child::before { margin-left: 0; }
     .cost-tick:last-child { transform: translateX(-100%); text-align: right; }
     .cost-tick:last-child::before { margin-right: 0; }
-    /* Delivery-probability table: scrolls inside its box (rows grow as 3^k), header stays put. */
-    .cost-table-section { margin-top: 1.5rem; }
-    .cost-table-title { font-size: 1rem; font-weight: 600; color: #212529; margin-bottom: 0.75rem; }
-    .cost-table-scroll { max-height: 400px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 6px; }
-    .cost-table { margin-bottom: 0; font-size: 14px; }
-    .cost-table td, .cost-table th { padding: 0.45rem 0.75rem; }  /* theme default is 1.05rem */
-    .cost-table thead th { white-space: normal; }  /* theme sets nowrap; long headers must wrap */
-    .cost-table thead th.num { min-width: 140px; }
-    .cost-table thead th { position: sticky; top: 0; z-index: 1; background: #f4f7fa;
-                           font-weight: 600; vertical-align: bottom; border-bottom-width: 1px; }
-    .cost-table thead th .cost-var-name { display: block; font-weight: 700; color: #212529; }
-    .cost-table thead th .cost-var-kicker { display: block; font-weight: 400; font-size: 12px; color: #6c757d; }
-    .cost-table td.num, .cost-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    .cost-table-note ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
-    .cost-table-note { margin-top: 0.5rem; font-size: 12px; color: #6c757d; }
 </style>
 {% endblock stylesheets %}
 
@@ -120,72 +106,8 @@
                                                     </div>
                                                 </div>
 
-                                                {# Delivery probability per tailoring-variable combination; rows and first values
-                                                   from build_cost_table() in apps/home/delivery_probability.py, then the script
-                                                   below recomputes them whenever the cost changes #}
-                                                {% set period = cost_table.decision_points_period %}
-                                                {% set n_dp = cost_table.decision_points_n %}
-                                                <div class="cost-table-section">
-                                                    <div class="cost-table-title">Initial delivery probability by tailoring variable values</div>
-                                                    <div class="cost-table-scroll">
-                                                        <table class="table table-sm table-bordered cost-table" id="cost-table"
-                                                               data-decision-points="{{ n_dp or '' }}"
-                                                               data-nu="{{ cost_table.nu if cost_table.nu is not none else '' }}"
-                                                               data-lower="{{ cost_table.lower if cost_table.lower is not none else '' }}"
-                                                               data-upper="{{ cost_table.upper if cost_table.upper is not none else '' }}">
-                                                            <thead>
-                                                                <tr>
-                                                                    {% for name in cost_table.vars %}
-                                                                    <th scope="col"><span class="cost-var-kicker">Tailoring Variable</span><span class="cost-var-name">{{ name }}</span></th>
-                                                                    {% endfor %}
-                                                                    <th scope="col" class="num">Initial Delivery Probability (Option A)</th>
-                                                                    <th scope="col" class="num">Initial Expected Deliveries per {{ period or "Decision-Point Period" }} (Option A)</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                {% for row in cost_table.rows %}
-                                                                <tr data-values="{{ row['values'] | tojson | forceescape }}"
-                                                                    {% if row.prob is not none %}data-loc="{{ row.loc }}" data-scale="{{ row.scale }}"{% endif %}>
-                                                                    {% for value, label in row.cells %}
-                                                                    <td>{{ label }}</td>
-                                                                    {% endfor %}
-                                                                    <td class="num cost-prob">{{ '%.2f' % row.prob if row.prob is not none else '—' }}</td>
-                                                                    <td class="num cost-deliveries">{{ '%.1f' % (row.prob * n_dp) if row.prob is not none and n_dp else '—' }}</td>
-                                                                </tr>
-                                                                {% endfor %}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                    <div class="cost-table-note">
-                                                        {% if cost_table.missing %}
-                                                        Delivery probabilities need these settings first:
-                                                        <ul>
-                                                            {% for label, url in cost_table.missing %}
-                                                            <li><a href="{{ url }}">{{ label }}</a></li>
-                                                            {% endfor %}
-                                                        </ul>
-                                                        {% else %}
-                                                        Delivery probability = the prior probability that Option A's expected improvement over Option B exceeds the cost c
-                                                        (Student's t with ν = {{ '%g' % cost_table.nu }}).
-                                                        {% if cost_table.lower is not none or cost_table.upper is not none %}
-                                                        It is kept within {{ '%g' % cost_table.lower if cost_table.lower is not none else '0' }}–{{ '%g' % cost_table.upper if cost_table.upper is not none else '1' }},
-                                                        the bounds set under <a href="/intervention/settings/intervention_probability/{{ project_uuid }}">Intervention Probability</a>.
-                                                        {% else %}
-                                                        It is not limited by bounds yet: set them under
-                                                        <a href="/intervention/settings/intervention_probability/{{ project_uuid }}">Intervention Probability</a>.
-                                                        {% endif %}
-                                                        {% endif %}
-                                                        {% if not cost_table.vars %}
-                                                        <br>Your design has no tailoring variables, so the delivery probability is the same in every context.
-                                                        {% endif %}
-                                                        {% if not period %}
-                                                        <br>Expected deliveries need the number of decision points: set them under
-                                                        <a href="/intervention/settings/decision_point/{{ project_uuid }}">Intervention Settings / Decision Points</a>.
-                                                        {% else %}
-                                                        <br>Expected deliveries = delivery probability × {{ n_dp }} decision point{{ "s" if n_dp != 1 }} per {{ period | lower }}.
-                                                        {% endif %}
-                                                    </div>
-                                                </div>
+                                                {# Delivery probability per tailoring-variable combination; the script below recomputes it as the cost changes #}
+                                                {% include 'includes/cost_table.html' %}
 
                                                 <div class="center-buttons">
                                                     <a href="/model/settings/main_error/{{project_uuid}}"

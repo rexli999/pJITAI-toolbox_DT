@@ -56,11 +56,15 @@
                                                         <div class="form-group">
                                                             <label class="form-control-label"
                                                                 for="error_degree_of_freedom">Degree of freedom (&nu;) </label>
-                                                            <input {% if project_status == 1 %}readonly{% endif %} type="number"  min="3"
+                                                            <input {% if project_status == 1 %}readonly{% endif %} type="number" min="5"
                                                                 value="{{settings.error_degree_of_freedom}}"
                                                                 id="error_degree_of_freedom"
                                                                 name="error_degree_of_freedom"
+                                                                aria-describedby="error_degree_of_freedom_hint"
                                                                 class="form-control" required>
+                                                            <small id="error_degree_of_freedom_hint" class="form-text text-muted">
+                                                                Minimum allowed value: 5.
+                                                            </small>
                                                         </div>
 
                                                     </div>
