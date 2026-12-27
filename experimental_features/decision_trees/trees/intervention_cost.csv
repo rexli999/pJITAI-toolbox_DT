@@ -17,7 +17,7 @@ intervention_cost,anticipate_burden,decision,,,Anticipated burden or habituation
 If burden or habituation is anticipated, consider specifying a **positive intervention cost** so that the higher-intensity intervention is delivered only when its expected additional benefit is sufficient to justify its potential cost.
 
 If **minimal** burden or habituation is anticipated, a **low or zero intervention cost** may be appropriate, provided there are no other concerns associated with intervention delivery.",,
-intervention_cost,no_burden,instruction,,,Set c = 0 ⚠️,"⚠️ **Warning:** Do you really think there is no any potential burden, fatigue, or habituation associated with sending people nudges during the day?",,
+intervention_cost,no_burden,instruction,,,Set c = 0 ⚠️,"⚠️ **Warning:** Do you really think there is no potential burden, fatigue, or habituation associated with sending people nudges during the day?",,
 intervention_cost,yes_burden,decision,,,Relevant evidence available to inform the expected treatment effect ,"Establishing a **realistic expectation of the treatment effect** provides a reference point for specifying intervention cost. 
 
 Begin by identifying whether existing research or data can inform the expected proximal treatment effect of delivering Intervention Option A (high intensity) versus Intervention Option B (low intensity). 
@@ -35,7 +35,7 @@ intervention_cost,review_evidence,instruction,,,Review the existing evidence bas
 If the treatment effect is reported in the original units of the proximal outcome, convert it to a **standardized effect size** using the standard deviation of the proximal outcome from the original study data.",,
 intervention_cost,mrt_prior,instruction,,,Use previous MRT data when available,"If data from previous MRT(s) are available, use these data to inform the expected proximal treatment effect of delivering Intervention Option A versus Intervention Option B.
 
-To obtain the coefficient estimates β̂~k~, we suggest you fit **person-specific regression models**, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use [ridge regression](https://en.wikipedia.org/wiki/Ridge_regression). The estimators across the individual person-specific regression can be used to inform the prior, such as using the **median or mean** of the associated regression coefficients across participants.
+To obtain the coefficient estimates β̂~k~, we suggest you fit **person-specific regression models**, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use [ridge regression](https://en.wikipedia.org/wiki/Ridge_regression). The estimates from the person-specific regressions can be used to gauge the expected treatment effect, such as using the **median or mean** of the associated regression coefficients across participants.
 
 Consider both the magnitude of the treatment effect and how it may vary across tailoring variable values. **Exercise caution** when using treatment effect estimates from small pilot studies, as these estimates may be subject to substantial statistical uncertainty.
 

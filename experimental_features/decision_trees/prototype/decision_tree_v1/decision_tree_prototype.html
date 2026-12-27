@@ -4834,7 +4834,7 @@ window.TREES = {
         "id": "method_choice",
         "kind": "decision",
         "label": "Method Determination",
-        "detail": "There are two ways to set the prior for the main treatement effect, α<sub>m<\/sub>. They differ in how much work they take and how closely the prior is tailored to your own intervention design."
+        "detail": "There are two ways to set the prior for the covariate's main effect, α<sub>m<\/sub>. They differ in how much work they take and how closely the prior is tailored to your own intervention design."
       },
       {
         "id": "stop",
@@ -5007,7 +5007,7 @@ window.TREES = {
         "id": "method_determination",
         "kind": "decision",
         "label": "Method Determination",
-        "detail": "There are two ways to set the prior for the intercept, ε. They differ in how much work they take and how closely the prior is tailored to your own intervention design."
+        "detail": "There are two ways to set the scale of the prior for the error variance, σ<sub>0<\/sub><sup>2<\/sup>. They differ in how much work they take and how closely the prior is tailored to your own intervention design."
       },
       {
         "id": "low",
@@ -5269,7 +5269,7 @@ window.TREES = {
         "id": "no_burden",
         "kind": "instruction",
         "label": "Set c = 0 ⚠️",
-        "detail": "⚠️ <b>Warning:<\/b> Do you really think there is no any potential burden, fatigue, or habituation associated with sending people nudges during the day?"
+        "detail": "⚠️ <b>Warning:<\/b> Do you really think there is no potential burden, fatigue, or habituation associated with sending people nudges during the day?"
       },
       {
         "id": "yes_burden",
@@ -5293,7 +5293,7 @@ window.TREES = {
         "id": "mrt_prior",
         "kind": "instruction",
         "label": "Use previous MRT data when available",
-        "detail": "<p>If data from previous MRT(s) are available, use these data to inform the expected proximal treatment effect of delivering Intervention Option A versus Intervention Option B.<\/p><p>To obtain the coefficient estimates β̂<sub>k<\/sub>, we suggest you fit <b>person-specific regression models<\/b>, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimators across the individual person-specific regression can be used to inform the prior, such as using the <b>median or mean<\/b> of the associated regression coefficients across participants.<\/p><p>Consider both the magnitude of the treatment effect and how it may vary across tailoring variable values. <b>Exercise caution<\/b> when using treatment effect estimates from small pilot studies, as these estimates may be subject to substantial statistical uncertainty.<\/p>",
+        "detail": "<p>If data from previous MRT(s) are available, use these data to inform the expected proximal treatment effect of delivering Intervention Option A versus Intervention Option B.<\/p><p>To obtain the coefficient estimates β̂<sub>k<\/sub>, we suggest you fit <b>person-specific regression models<\/b>, one per person in the MRT data (using approximately standardized covariates and proximal outcome). If a person does not have a minimum number of decision points, you might use <a href=\"https://en.wikipedia.org/wiki/Ridge_regression\">ridge regression<\/a>. The estimates from the person-specific regressions can be used to gauge the expected treatment effect, such as using the <b>median or mean<\/b> of the associated regression coefficients across participants.<\/p><p>Consider both the magnitude of the treatment effect and how it may vary across tailoring variable values. <b>Exercise caution<\/b> when using treatment effect estimates from small pilot studies, as these estimates may be subject to substantial statistical uncertainty.<\/p>",
         "tone": "optional"
       },
       {

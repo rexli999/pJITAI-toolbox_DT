@@ -32,7 +32,7 @@ error_variance,likelihood_confidence,decision,,,Likelihood of extreme residuals 
  
 
  One approach to specifying ν is to set it to the approximate number of decision points after which the error variance estimated from newly collected data should receive greater weight than the prior error variance. For example, if you want the prior error variance to have greater influence during the first five days of intervention delivery, with five decision points per day, consider setting ν = 25.",,
-error_variance,method_determination,decision,,,Method Determination,"There are two ways to set the prior for the intercept, ε. They differ in how much work they take and how closely the prior is tailored to your own intervention design.",,
+error_variance,method_determination,decision,,,Method Determination,"There are two ways to set the scale of the prior for the error variance, σ~0~^2^. They differ in how much work they take and how closely the prior is tailored to your own intervention design.",,
 error_variance,low,instruction,,,Set ν = 5,,,
 error_variance,high,instruction,,,Set ν > 5,,,
 error_variance,simple,instruction,,,"Set σ₀² = 1

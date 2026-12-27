@@ -8,7 +8,7 @@ covariate_main_effect,mrt_data_present,decision,,,Covariate available in MRT dat
 If the covariate is **available or can be derived** from the MRT data, and there are sufficient observations and variation in the covariate, you can use the data to estimate its main effect and inform the corresponding prior distribution.
 
 If the covariate is **unavailable** or the available data are **insufficient** to reliably estimate its main effect, consider using a **standard default prior**.",,
-covariate_main_effect,method_choice,decision,,,Method Determination,"There are two ways to set the prior for the main treatement effect, α~m~. They differ in how much work they take and how closely the prior is tailored to your own intervention design.",,
+covariate_main_effect,method_choice,decision,,,Method Determination,"There are two ways to set the prior for the covariate's main effect, α~m~. They differ in how much work they take and how closely the prior is tailored to your own intervention design.",,
 covariate_main_effect,stop,instruction,,,Stop 😵,"Standardize your data before setting priors.
  
  Apply z-score standardization to each continuous **covariate** and continuous **proximal outcome**: subtract the variable's sample mean calculated from the MRT data and divide by its sample standard deviation.
