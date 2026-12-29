@@ -5499,6 +5499,14 @@ body.layout-6 .pcoded-content .pcoded-inner-content {
 .resources-summary {
   font-size: 17px;
 }
+/* Resources text: dark, not the theme's light grey (#888), which reviewers found hard to read.
+   Same colour as the decision-tree text (--dt-text). */
+.resources-section .card {
+  color: #1f2937;
+}
+body.dark .resources-section .card {
+  color: #e5e7eb;
+}
 body.layout-6 .card {
   border-radius: 5px;
 }

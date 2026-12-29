@@ -37,11 +37,17 @@ body.dark {
   --dt-tone-orange-border: #b5653d;
 }
 
+/* The card's title and instruction line: dark, like the Resources text above
+   (the theme's light grey was hard to read) */
+#dt-section .card {
+  color: var(--dt-text);
+}
+
 /* Instruction line at the top of the opened card */
 .dt-intro {
   margin: 12px 0 10px;
   font-size: .9rem;
-  color: var(--dt-muted);
+  color: var(--dt-text);
 }
 
 .dt-wrap {
