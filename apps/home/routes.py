@@ -42,7 +42,8 @@ from apps.algorithms.models import Projects
 from apps.home import blueprint
 from apps.home.helper import get_project_details, update_general_settings, update_intervention_settings, \
     update_model_settings, update_covariates_settings, add_menu, get_project_menu_pages, get_all_users, \
-    update_general_settings_team_members, delete_general_settings_team_members, add_project_logs
+    update_general_settings_team_members, delete_general_settings_team_members, add_project_logs, \
+    validate_standardized_range
 from apps.home.delivery_probability import build_cost_table
 from apps.api.models import Comment
 from apps.api.sql_helper import get_comments, get_all_comments
@@ -599,6 +600,49 @@ def model_settings(setting_type, project_uuid):
                                tailoring_covariates=tailoring_covariates, comments_for_that_page=comments_for_that_page, all_comments=all_comments, user=user, page_name=page_name, full_url=full_url)
 
 
+def _rejected_range_page(project_details, project_uuid, cov_id, cov_settings, modified_on):
+    """Return the page to show again, or None, when a posted min/max can't be saved.
+
+    The proximal outcome page and the Define Covariate page post to covariates_settings. The
+    algorithm rescales data by these bounds, so a range validate_standardized_range rejects
+    (e.g. min >= max) is not saved: the page is shown again with the values entered and the
+    errors. Each page's own script normally stops such a form before it is sent. A locked
+    project's fields are read-only, so its saved values pass through unchecked, and a binary
+    covariate's range is set to 0 to 1 when saving.
+    """
+    if project_details.get("project_status", 0) == 1:
+        return None
+    posted = request.form.to_dict()
+    if cov_id and "covariate_min_val" in posted and posted.get("covariate_type") != "Binary":
+        page_name, template = "covariate_define", "design/covariates/covariate_define.html"
+        page_url = url_for('home_blueprint.covariates_settings', setting_type="covariate_define",
+                           project_uuid=project_uuid, cov_id=cov_id, _external=True)
+        errors, _ = validate_standardized_range(posted.get("covariate_min_val"), posted.get("covariate_max_val"))
+        settings = dict(cov_settings or {}, **posted)
+        settings["intervention_component_name"] = project_details.get("general_settings", {}).get(
+            "intervention_component_name")
+        extra = {"segment": "covariates_define", "menu_number": 14, "cov_id": cov_id}
+    elif not cov_id and "min_proximal_outcome" in posted:
+        page_name, template = "model_standardized_proximal_outcome", "design/model/standardized_proximal_outcome.html"
+        page_url = url_for('home_blueprint.model_settings', setting_type="standardized_proximal_outcome",
+                           project_uuid=project_uuid, _external=True)
+        errors, _ = validate_standardized_range(posted.get("min_proximal_outcome"), posted.get("max_proximal_outcome"))
+        settings = dict(project_details.get("model_settings") or {}, **posted)
+        extra = {"segment": "model_proximal_outcome", "menu_number": 11}
+    else:
+        return None
+    if not (errors["min"] or errors["max"]):
+        return None
+
+    user_id = current_user.get_id()
+    return render_template(template, range_errors=errors, settings=settings, project_uuid=project_uuid,
+                           project_status=0, project_name=project_details.get("general_settings", {}).get("project_name", ""),
+                           modified_on=modified_on, all_menus=get_project_menu_pages(user_id, project_uuid),
+                           comments_for_that_page=get_comments(project_uuid, page_name),
+                           all_comments=get_all_comments(project_uuid, page_name),
+                           user=user_id, page_name=page_name, full_url=page_url, **extra)
+
+
 @blueprint.route('/covariates/settings/<setting_type>/<project_uuid>', methods=['GET', 'POST'])
 @blueprint.route('/covariates/settings/<setting_type>/<project_uuid>/<cov_id>', methods=['GET', 'POST'])
 @login_required
@@ -647,6 +691,9 @@ def covariates_settings(setting_type, project_uuid, cov_id=None):
         modified_on = datetime.now()
 
     if request.method == 'POST':
+        rejected = _rejected_range_page(project_details, project_uuid, cov_id, settings, modified_on)
+        if rejected:
+            return rejected
         timestamp = datetime.now(get_localzone()).isoformat()
         add_menu(user_id, project_uuid, request.path)
         add_project_logs(project_uuid=project_uuid, created_by=user_id, details=request.form.to_dict(), page_name=page_name_log, timestamp=timestamp)

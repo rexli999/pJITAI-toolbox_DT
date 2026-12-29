@@ -113,6 +113,10 @@ $(document).ready(function(){
                                                             type="number"
                                                             id="covariate_min_val" name="covariate_min_val"
                                                             class="form-control" required>
+                                                            {# Under each bound: errors from the server when a save was refused; includes/range_check.html keeps these current as the user types. #}
+                                                            {% set e = (range_errors or {}).get("min", []) %}
+                                                            <small id="covariate_min_val_message" class="form-text"
+                                                                style="color: #c0392b; white-space: pre-line;{% if not e %} display: none;{% endif %}">{{ e|join('\n') }}</small>
                                                         </div>
                                                         <div class="form-group">
                                                             <label class="form-control-label" for="covariate_max_val">Maximum allowed value <span style="color: red;">*</span></label>
@@ -123,6 +127,9 @@ $(document).ready(function(){
                                                             <small id="binary_range_note" class="form-text text-muted" style="display: none;">
                                                                 A binary covariate always ranges from 0 to 1. Choose Continuous to set a different range.
                                                             </small>
+                                                            {% set e = (range_errors or {}).get("max", []) %}
+                                                            <small id="covariate_max_val_message" class="form-text"
+                                                                style="color: #c0392b; white-space: pre-line;{% if not e %} display: none;{% endif %}">{{ e|join('\n') }}</small>
                                                         </div>
                                                         <div class="form-group">
                                                             <label class="form-control-label" for="notes">Notes</label><br>
@@ -156,7 +163,7 @@ $(document).ready(function(){
                 </div>
                 {% set block1="Y" %}
                 {% set block1_title=["Name", "Tailoring Variable?", "Minimum and Maximum allowed values"] %}
-                {% set block1_text=["Indicate the name of your covariate. See Discussion below about what you should select as covariates for your project.", "Indicate whether the covariate is a tailoring variable. See Discussion below about how to determine whether your covariate is a tailoring variable.", "As you did with the proximal outcome, define the range of acceptable values for each standardized covariate. Values outside the defined range will be rejected to prevent corrupting the data used by the algorithm to personalize intervention options."] %}
+                {% set block1_text=["Indicate the name of your covariate. See Discussion below about what you should select as covariates for your project.", "Indicate whether the covariate is a tailoring variable. See Discussion below about how to determine whether your covariate is a tailoring variable.", "As you did with the proximal outcome, define the range of acceptable values for each standardized covariate. Values outside the defined range will be rejected to prevent corrupting the data used by the algorithm to personalize intervention options. The range must include 0. For a standardized variable, a range of about -3 to 3 is typical; a skewed variable can reach further on one side."] %}
                 {% set block2="Y" %}
                 {% set block2_title="Covariates in HeartSteps" %}
                 {% set block2_text %}
@@ -197,17 +204,24 @@ $(document).ready(function(){
 
 <!-- Specific Page JS goes HERE  -->
 {% block javascripts %}
+{% include 'includes/range_check.html' %}
 <script>
     // A binary covariate's range is always 0 to 1: choosing Binary fills in min 0 / max 1
     // and locks both fields; choosing Continuous unlocks them, keeping the values.
     // The server enforces the same range when saving (covariates_settings in routes.py).
+    // A continuous covariate's range is checked as it is typed (includes/range_check.html).
     $(function () {
         var locked = {{ 'true' if project_status == 1 else 'false' }};  // a locked project stays read-only
         var minInput = document.getElementById('covariate_min_val');
         var maxInput = document.getElementById('covariate_max_val');
-        function applyType() {
+        function isBinary() {
             var checked = document.querySelector('input[name="covariate_type"]:checked');
-            var binary = checked && checked.value === 'Binary';
+            return !!(checked && checked.value === 'Binary');
+        }
+        var checkRange = setupRangeCheck('covariate_min_val', 'covariate_max_val',
+                                         function () { return !locked && !isBinary(); });
+        function applyType() {
+            var binary = isBinary();
             if (binary) {
                 minInput.value = 0;
                 maxInput.value = 1;
@@ -217,6 +231,7 @@ $(document).ready(function(){
                 maxInput.readOnly = binary;
             }
             document.getElementById('binary_range_note').style.display = binary ? '' : 'none';
+            checkRange();
         }
         $('input[name="covariate_type"]').on('change', applyType);
         applyType();

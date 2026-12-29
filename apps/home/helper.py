@@ -1,4 +1,5 @@
 import copy
+import math
 from datetime import datetime
 
 from flask import request
@@ -82,6 +83,61 @@ def update_intervention_settings(data, project_details_obj):
         project_details_obj.intervention_settings = settings
         project_details_obj.modified_on = datetime.now()
         db.session.commit()
+
+
+# Warning thresholds for the allowed range of a standardized variable (mean about 0, SD about 1).
+# includes/range_check.html repeats these numbers and the messages for the browser: keep them in step.
+RANGE_NARROW_LIMIT = 1.0  # warn when min > -1 or max < 1: about 1 in 6 values falls beyond each of ±1
+RANGE_WIDE_LIMIT = 5.0    # warn when min < -5 or max > 5: the variable is probably not standardized
+
+
+def _finite_number(value):
+    try:
+        x = float(value)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) else None
+
+
+def validate_standardized_range(min_val, max_val):
+    """Check the minimum and maximum allowed values of the proximal outcome or a continuous covariate.
+
+    Returns (errors, warnings). Each is {"min": [...], "max": [...]}: the messages to show under
+    the minimum and under the maximum. A message about both (min must be below max) goes under
+    the maximum. Errors block saving; warnings do not. The algorithm rescales data by these bounds
+    (ThompsonSampling.min_max_states_reward), so min must be strictly below max, and a
+    standardized variable's range must include its mean, about 0.
+    """
+    errors = {"min": [], "max": []}
+    warnings = {"min": [], "max": []}
+    lo, hi = _finite_number(min_val), _finite_number(max_val)
+    if lo is None:
+        errors["min"].append("Enter a number.")
+    if hi is None:
+        errors["max"].append("Enter a number.")
+    if lo is None or hi is None:
+        return errors, warnings
+    if lo >= hi:
+        errors["max"].append("The maximum must be greater than the minimum.")
+        return errors, warnings
+    if lo > 0:
+        errors["min"].append("The minimum must be 0 or below: a standardized variable has a mean near 0.")
+    if hi < 0:
+        errors["max"].append("The maximum must be 0 or above: a standardized variable has a mean near 0.")
+    if errors["min"] or errors["max"]:
+        return errors, warnings
+
+    if lo > -RANGE_NARROW_LIMIT:
+        warnings["min"].append("A minimum above -1 may reject valid data: about 1 in 6 standardized values falls below -1.")
+    if hi < RANGE_NARROW_LIMIT:
+        warnings["max"].append("A maximum below 1 may reject valid data: about 1 in 6 standardized values falls above 1.")
+    if lo < -RANGE_WIDE_LIMIT:
+        warnings["min"].append("A minimum this far below 0 usually means the variable is not standardized. "
+                               "Check the mean and SD you used.")
+    if hi > RANGE_WIDE_LIMIT:
+        warnings["max"].append("A maximum this far above 0 usually means the variable is not standardized. "
+                               "Check the mean and SD you used.")
+    return errors, warnings
 
 
 def update_model_settings(data, project_details_obj):

@@ -38,6 +38,10 @@
                                                         value="{{settings.min_proximal_outcome}}"
                                                         id="min_proximal_outcome" name="min_proximal_outcome"
                                                         class="form-control" placeholder="The minimum value of the proximal outcome" required>
+                                                    {# Under each bound: errors from the server when a save was refused; includes/range_check.html keeps these current as the user types. #}
+                                                    {% set e = (range_errors or {}).get("min", []) %}
+                                                    <small id="min_proximal_outcome_message" class="form-text"
+                                                        style="color: #c0392b; white-space: pre-line;{% if not e %} display: none;{% endif %}">{{ e|join('\n') }}</small>
                                                 </div>
                                                 <div class="form-group">
                                                     <label class="form-control-label" for="max_proximal_outcome">Maximum Value</label>
@@ -45,6 +49,9 @@
                                                         value="{{settings.max_proximal_outcome}}"
                                                         id="max_proximal_outcome" name="max_proximal_outcome"
                                                         class="form-control" placeholder="The maximum value of the proximal outcome" required>
+                                                    {% set e = (range_errors or {}).get("max", []) %}
+                                                    <small id="max_proximal_outcome_message" class="form-text"
+                                                        style="color: #c0392b; white-space: pre-line;{% if not e %} display: none;{% endif %}">{{ e|join('\n') }}</small>
                                                 </div>
                                                 <div class="center-buttons">
                                                     <a href="/intervention/settings/summary/{{project_uuid}}"
@@ -70,7 +77,8 @@
                 {% set block1="Y" %}
                 {% set block1_title=["Minimum and Maximum Allowed Values", "Notes"] %}
                 {% set block1_text=["Recall that the proximal outcome should be approximately standardized.  That is, the proximal outcome should be coded so that the average value of the proximal outcome will be roughly 0 and the standard deviation of the proximal outcome will be roughly 1.
-                    After determining your approximately standardized proximal outcome, consider what the allowed range of outcomes should be. The algorithm will reject any standardized proximal outcomes that fall outside this range to prevent erroneous data from influencing personalization.", 
+                    After determining your approximately standardized proximal outcome, consider what the allowed range of outcomes should be. The algorithm will reject any standardized proximal outcomes that fall outside this range to prevent erroneous data from influencing personalization.
+                    The range must include 0. For a standardized variable, a range of about -3 to 3 is typical; a skewed variable can reach further on one side.",
                     "If you decide to transform the proximal outcome (like in HeartSteps, see below), then the transformed proximal outcome will be referred to as the proximal outcome going forward. That is the terminology used throughout the pJITAI toolbox."] %}
                 {% set block2="Y" %}
                 {% set block2_title="Transforming the proximal outcome in HeartSteps" %}
@@ -109,4 +117,13 @@
 {% endblock content %}
 
 <!-- Specific Page JS goes HERE  -->
-{% block javascripts %}{% endblock javascripts %}
+{% block javascripts %}
+{% include 'includes/range_check.html' %}
+<script>
+    $(function () {
+        var locked = {{ 'true' if project_status == 1 else 'false' }};  // a locked project stays read-only
+        setupRangeCheck('min_proximal_outcome', 'max_proximal_outcome',
+                        function () { return !locked; });
+    });
+</script>
+{% endblock javascripts %}

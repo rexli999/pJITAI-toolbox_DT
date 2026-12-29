@@ -1,0 +1,63 @@
+{# Checks the min/max allowed values of a standardized variable (the proximal outcome or a
+   continuous covariate) as they are typed. It mirrors validate_standardized_range in
+   apps/home/helper.py, which the server runs too when saving: keep the rules, the numbers
+   (RANGE_NARROW_LIMIT, RANGE_WIDE_LIMIT) and the messages in step.
+   Errors block the form (setCustomValidity); warnings are shown but don't block.
+
+   setupRangeCheck(minId, maxId, isActive) wires up the two inputs. Messages about the minimum
+   go in the element with id minId + '_message', those about the maximum (and the one about
+   both: min must be below max) in maxId + '_message', one message per line, in red. It returns
+   the check so a page can run it again (e.g. when the covariate type changes). isActive()
+   returning false turns the check off and clears the messages. #}
+<script>
+    function setupRangeCheck(minId, maxId, isActive) {
+        var NARROW = 1, WIDE = 5;
+        var minInput = document.getElementById(minId);
+        var maxInput = document.getElementById(maxId);
+        var minMessage = document.getElementById(minId + '_message');
+        var maxMessage = document.getElementById(maxId + '_message');
+
+        function rangeMessages(lo, hi) {
+            var errors = {min: [], max: []}, warnings = {min: [], max: []};
+            if (!isFinite(lo)) errors.min.push('Enter a number.');
+            if (!isFinite(hi)) errors.max.push('Enter a number.');
+            if (!isFinite(lo) || !isFinite(hi)) return {errors: errors, warnings: warnings};
+            if (lo >= hi) {
+                errors.max.push('The maximum must be greater than the minimum.');
+                return {errors: errors, warnings: warnings};
+            }
+            if (lo > 0) errors.min.push('The minimum must be 0 or below: a standardized variable has a mean near 0.');
+            if (hi < 0) errors.max.push('The maximum must be 0 or above: a standardized variable has a mean near 0.');
+            if (errors.min.length || errors.max.length) return {errors: errors, warnings: warnings};
+
+            if (lo > -NARROW) warnings.min.push('A minimum above -1 may reject valid data: about 1 in 6 standardized values falls below -1.');
+            if (hi < NARROW) warnings.max.push('A maximum below 1 may reject valid data: about 1 in 6 standardized values falls above 1.');
+            if (lo < -WIDE) warnings.min.push('A minimum this far below 0 usually means the variable is not standardized. Check the mean and SD you used.');
+            if (hi > WIDE) warnings.max.push('A maximum this far above 0 usually means the variable is not standardized. Check the mean and SD you used.');
+            return {errors: errors, warnings: warnings};
+        }
+
+        function show(input, message, errors, warnings) {
+            input.setCustomValidity(errors.join(' '));
+            message.textContent = (errors.length ? errors : warnings).join('\n');
+            message.style.color = '#c0392b';
+            message.style.whiteSpace = 'pre-line';
+            message.style.display = message.textContent ? '' : 'none';
+        }
+
+        function check() {
+            var result = {errors: {min: [], max: []}, warnings: {min: [], max: []}};
+            // A blank field is left to the inputs' "required" attribute.
+            if (isActive() && minInput.value !== '' && maxInput.value !== '') {
+                result = rangeMessages(Number(minInput.value), Number(maxInput.value));
+            }
+            show(minInput, minMessage, result.errors.min, result.warnings.min);
+            show(maxInput, maxMessage, result.errors.max, result.warnings.max);
+        }
+
+        minInput.addEventListener('input', check);
+        maxInput.addEventListener('input', check);
+        check();
+        return check;
+    }
+</script>
