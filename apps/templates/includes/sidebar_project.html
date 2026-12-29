@@ -31,8 +31,40 @@ hideControl();
 myCarousel.on('slid.bs.carousel', function() {
   hideControl();
 });
-myCarousel.on('slide.bs.carousel', function() {
+myCarousel.on('slide.bs.carousel', function(e) {
   showControl();
+  // A long card opens at its top, not where it was last scrolled to. Bootstrap fires this event
+  // before the incoming card is displayed, and a hidden card can't be scrolled, so wait a tick.
+  var incoming = e.relatedTarget;
+  setTimeout(function() {
+    incoming.scrollTop = 0;
+    restoreWindowHeight();
+    growToFit(incoming);
+  }, 0);
+});
+
+// The cards share the window's size, but a few are taller (the two with screenshots, the Structure
+// diagram). While one of those shows, the window grows to fit it (no further than its
+// max-height, 92% of the browser), then goes back to the size it had before, including a size the
+// user dragged it to.
+var modalContent = $('#gettingStartedModel .modal-content')[0];
+var heightBeforeGrowing = null;  // the window's inline height before it grew; null when it hasn't
+function growToFit(card) {
+  var missing = card.scrollHeight - card.clientHeight;
+  if (missing > 0 && heightBeforeGrowing === null) {
+    heightBeforeGrowing = modalContent.style.height;
+    modalContent.style.height = (modalContent.offsetHeight + missing) + 'px';
+  }
+}
+function restoreWindowHeight() {
+  if (heightBeforeGrowing !== null) {
+    modalContent.style.height = heightBeforeGrowing;
+    heightBeforeGrowing = null;
+  }
+}
+// The window can also open on a tall card (it keeps its place when closed and reopened).
+$('#gettingStartedModel').on('shown.bs.modal', function() {
+  growToFit(myCarousel.find('.carousel-item.active')[0]);
 });
 
 function hideControl() {
@@ -113,6 +145,42 @@ function showControl() {
 
 </style>
 
+<style>
+    /* Getting Started window: resizable by dragging its bottom-right corner. It opens at 800 x 425px,
+       which makes the cards about 256px tall: enough for every card but the two with screenshots
+       and the last (the script at the top of this file grows the window for those). It stays within the browser window. */
+    #gettingStartedModel .modal-dialog { width: fit-content; max-width: 95vw; }
+    #gettingStartedModel .modal-content { width: 800px; height: 425px; min-width: 320px; min-height: 360px;
+        max-width: 95vw; max-height: 92vh; resize: both; overflow: hidden; }
+    #gettingStartedModel .modal-body { min-height: 0; }
+
+    /* Getting Started cards: they fill the window, so every card is the same size and the window
+       doesn't grow and shrink from card to card. A longer card scrolls inside, with a scroll bar
+       on its right that stays visible (styled, so macOS doesn't hide it); the script at the top
+       of this file puts each card back at its top when it slides in. */
+    #myCarousel, #myCarousel .carousel-inner { height: 100%; }
+    #myCarousel .carousel-item { height: 100%; overflow-y: auto; overflow-x: hidden; padding-right: 10px;
+        scrollbar-width: thin; scrollbar-color: #b5b5b5 #f1f1f1; }
+    #myCarousel .carousel-item::-webkit-scrollbar { width: 8px; }
+    #myCarousel .carousel-item::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+    #myCarousel .carousel-item::-webkit-scrollbar-thumb { background: #b5b5b5; border-radius: 4px; }
+
+    /* A card's picture, centred below its text (first two cards) */
+    #myCarousel .card-picture { display: block; height: 150px; width: auto; margin: 4px auto 0; }
+
+    /* A screenshot, centred below its text ("How can I use", "How do I start?"); shown at 220px tall, still readable */
+    #myCarousel .card-screenshot { display: block; height: 220px; width: auto; margin: 8px auto 0;
+        border-radius: 6px; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+    /* Key words: black, so they stand out from the grey body text and not only by weight */
+    #myCarousel b { color: #000; }
+
+    /* pJITAI Toolbox Structure card: numbered steps under the diagram */
+    .structure-steps { list-style: none; padding-left: 0; margin: 12px 0; text-align: left; }
+    .structure-steps li { display: flex; align-items: flex-start; margin-bottom: 8px; }
+    .structure-steps .step-badge { flex: 0 0 auto; width: 22px; height: 22px; margin: 1px 10px 0 0; border-radius: 50%;
+        border: 1px solid #888; background: #dfe9ec; font-size: 12px; line-height: 20px; text-align: center; }
+    .structure-steps .step-badge.toolbox { background: #d9d2e9; }
+</style>
 <div class="modal fade" id="gettingStartedModel" tabindex="-1" role="dialog" aria-labelledby="gettingStartedModel"
      aria-hidden="true" data-keyboard="false" data-backdrop="static">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
@@ -122,7 +190,10 @@ function showControl() {
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">×</span>
                 </button>
-                <div id="myCarousel" class="carousel slide" data-ride="carousel">
+                <!-- No data-ride="carousel": it starts autoplay (every 5s) on page load, and when that runs before
+                     the script above, Bootstrap ignores interval: false. The settings live on the element instead, so
+                     the cards stay put until Next or Back is clicked, whichever setup runs first. -->
+                <div id="myCarousel" class="carousel slide" data-interval="false" data-wrap="false">
                     <ol class="carousel-indicators indicator">
                         <li data-target="#myCarousel" data-slide-to="0" class="active"></li>
                         <li data-target="#myCarousel" data-slide-to="1"></li>
@@ -135,58 +206,50 @@ function showControl() {
                     <div class="carousel-inner" role="listbox">
                         <div class="carousel-item active">
                             <h3>Why use the pJITAI toolbox?</h3>
-                            <div class="row">
-                                <div class="col-9">
-                                    <p class="pull-left">This toolbox helps you design a reinforcement learning algorithm for a personalizing Just-in-Time Adaptive Intervention (pJITAI) component. </p>
-                                </div>
-                                <div class="col-3">
-                                    <img src="{{ config.ASSETS_ROOT }}/images/pjitai/social-care_1.png"
-                                         class="pull-right img-responsive">
-                                </div>
-                            </div>
+                            <p>This toolbox helps you design a reinforcement learning algorithm for a <b>personalizing Just-in-Time Adaptive Intervention (pJITAI)</b> component.</p>
+                            <img src="{{ config.ASSETS_ROOT }}/images/pjitai/social-care_1.png" class="card-picture" alt="">
 
                         </div>
                         <div class="carousel-item">
-                            <h3>What is an Intervention Component??</h3>
-                            <div class="row">
-                                <div class="col-9">
-                                    <p>An intervention component is a part of a behavioral intervention that is targeted at a particular behavior. An example is walking suggestions delivered via smartphone notifications.</p>
-                                </div>
-                                <div class="col-3">
-                                    <img src="{{ config.ASSETS_ROOT }}/images/pjitai/ui_1.png"
-                                         class="pull-right img-responsive">
-                                </div>
-                            </div>
+                            <h3>What is an Intervention Component?</h3>
+                            <p>An <b>intervention component</b> is a part of a behavioral intervention that is targeted at a particular behavior. An example is walking suggestions delivered via smartphone notifications.</p>
+                            <img src="{{ config.ASSETS_ROOT }}/images/pjitai/ui_1.png" class="card-picture" alt="">
 
                         </div>
                         <div class="carousel-item">
                             <h3>What is a Decision Point?</h3>
-                            <div class="col-9">
-                                <p>In a JITAI, a decision point is a point in time where an intervention component decides what type of intervention to deliver, or whether to deliver an intervention at all. For example, an intervention component that promotes walking might include a decision point in the morning before the person goes to work. </p>
-                            </div>
+                            <p>In a JITAI, a <b>decision point</b> is a point in time where an intervention component decides what type of intervention to deliver, or whether to deliver an intervention at all. For example, an intervention component that promotes walking might include a decision point in the morning before the person goes to work. </p>
                         </div>
                         <div class="carousel-item">
                             <h3>What is Personalization (for JITAIs)?</h3>
-                            <div class="col-9">
-                                <p>Whereas some JITAI decision rules may be designed with fixed probabilities or deterministic rules (e.g., IF the user did not meet their step goal yesterday THEN deliver a walking suggestion at 9am today), a personalizing JITAI component will employ an algorithm that seeks to learn under what conditions a particular intervention option is more effective for an individual, and to adjust the likelihood of sending that option to optimize overall effectiveness. For example, if a user is more likely to take walks after receiving a reminder on weekends than on weekdays, the algorithm may choose to send a message (rather than send nothing) more often on weekends than on weekdays. </p>
-                            </div>
+                            <p>Whereas some JITAI decision rules may be designed with fixed probabilities or deterministic rules (e.g., IF the user did not meet their step goal yesterday THEN deliver a walking suggestion at 9am today), a <b>personalizing JITAI component</b> will employ an algorithm that seeks to learn under what conditions a particular intervention option is more effective for an individual, and to adjust the likelihood of sending that option to optimize overall effectiveness.</p>
+                            <p>For example, if a user is more likely to take walks after receiving a reminder on weekends than on weekdays, the algorithm may choose to send a message (rather than send nothing) more often on weekends than on weekdays. </p>
                         </div>
                         <div class="carousel-item">
                             <h3>How can I use the pJITAI Toolbox?</h3>
-                            <div class="col-9">
-                                <p>The pJITAI Toolbox will walk you through the steps of configuring a personalizing reinforcement learning algorithm. Providing the information requested by the Toolbox will ensure that the algorithm is set up properly for the intervention component you plan to personalize, and that the algorithm is initialized with starting parameters that will allow it to perform reasonably well at the beginning and learn each user's responsiveness quickly. The current version of the Toolbox assumes that you have prior data from a Micro-randomized Trial (a common way to generate initialization data for a personalizing algorithm). If certain fields are missing, feel free to refer to the general instructions “What should I enter?” and discussions at the bottom of each screen that will help you decide what to enter.</p>
-                            </div>
+                            <p>The pJITAI Toolbox will <b>walk you through the steps</b> of configuring a personalizing reinforcement learning algorithm. Providing the information requested by the Toolbox will ensure that the algorithm is set up properly for the intervention component you plan to personalize, and that the algorithm is initialized with starting parameters that will allow it to perform reasonably well at the beginning and learn each user's responsiveness quickly.</p>
+                            <p>The <b>Resources</b> section at the bottom of each screen explains the components and parameters on that screen and helps you decide what to enter. It also shows how to use data from a previous micro-randomized trial (MRT) if you have it, and which other sources to draw on if you don't.</p>
+                            <img src="{{ config.ASSETS_ROOT }}/images/pjitai/pJITAI-resources.png" class="card-screenshot"
+                                 alt="The Resources section at the bottom of a screen, with the items What should I enter? and Discussion: Heartsteps Example.">
                         </div>
                         <div class="carousel-item">
                             <h3>How do I start? </h3>
-                            <div class="col-9">
-                                <p>Please make sure to have a previously run MRT study with you before you get started. Then simply click “New Project” from the options on the left. As previously explained, refer to the general instructions and discussions that will help you decide what to enter and get familiar with the toolbox.</p>
-                            </div>
+                            <p>Simply click <b>“Add New Project”</b> from the options on the left. As you go, use the <b>Resources</b> section at the bottom of each screen to decide what to enter and to get familiar with the toolbox.</p>
+                            <img src="{{ config.ASSETS_ROOT }}/images/pjitai/pJITAI-add-new-project.png" class="card-screenshot"
+                                 alt="The left-hand menu of the toolbox, with Add New Project at the top.">
                         </div>
                         <div class="carousel-item">
                             <h3>pJITAI Toolbox Structure</h3>
-                            <img src="{{ config.ASSETS_ROOT }}/images/pjitai/pJITAI-table.png">
-                            <p>Notes: Elements in green are not provided by the pJITAI Toolbox. Work with your software development team to create these elements and integrate them with the pJITAI Toolbox. Use the pJITAI Toolbox interface to create and configure a pJITAI algorithm that is specific to one intervention component in your intervention app.</p>
+                            {# The numbered steps are text so they can be edited; the circles match the numbers in the diagram. #}
+                            <img src="{{ config.ASSETS_ROOT }}/images/pjitai/pJITAI-structure-diagram.png"
+                                 alt="Diagram: the participant uses the App, which contains the intervention component (IC) and sends requests (1, 2) to your pJITAI algorithm in the pJITAI Toolbox, which sends back decisions (3); the App then delivers them (4).">
+                            <ol class="structure-steps">
+                                <li><span class="step-badge">1</span><span>Your App collects participant data the server can use to calculate proximal outcomes and participant state variables (covariates and tailoring variables).</span></li>
+                                <li><span class="step-badge">2</span><span>Your App sends requests to your pJITAI algorithm at the intervention component's decision points. The App provides data needed by the algorithm as part of requests, including proximal outcomes and state variables.</span></li>
+                                <li><span class="step-badge toolbox">3</span><span>The pJITAI Toolbox routes the requests made by the App to your pJITAI algorithm, which consults its participant-specific model to provide decisions (i.e., which intervention option to deliver) and updates its model based on the data it receives.</span></li>
+                                <li><span class="step-badge">4</span><span>The App delivers the intervention options chosen by the pJITAI Algorithm at each decision point.</span></li>
+                            </ol>
+                            <p>Notes: Elements in green are <b>not provided by the pJITAI Toolbox</b>. Work with your software development team to create these elements and integrate them with the pJITAI Toolbox. Use the pJITAI Toolbox interface to create and configure a pJITAI algorithm that is specific to one intervention component in your intervention app.</p>
                         </div>
                     </div>
 
