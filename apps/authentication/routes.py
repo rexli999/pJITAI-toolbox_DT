@@ -67,7 +67,7 @@ def login():
 
         # Something (user or pass) is not ok
         return render_template('accounts/login.html',
-                               msg='Wrong user or password',
+                               msg='Wrong email or password',
                                form=login_form)
 
     if not current_user.is_authenticated:
@@ -106,7 +106,7 @@ def register():
         db.session.commit()
 
         return render_template('accounts/register.html',
-                               msg='User created please <a href="/login">login</a>',
+                               msg='Account created. Please <a href="/login">log in</a>.',
                                success=True,
                                form=create_account_form)
 

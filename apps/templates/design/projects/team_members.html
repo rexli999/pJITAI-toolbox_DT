@@ -65,7 +65,7 @@
                       <div class="form-group">
                         <label class="form-control-label" for="search-group">Search for team members by email</label>
                         <div style="display: grid; grid-auto-flow: column; grid-template-columns: 1fr auto; grid-column-gap: 5px" id="search-group">
-                          <input {% if project_status==1 %}readonly{% endif %} type="text" name="team_members" class="form-control" placeholder="User email" id="user-email">
+                          <input {% if project_status==1 %}readonly{% endif %} type="text" name="team_members" class="form-control" placeholder="Researcher email" id="user-email">
                           <button type="button" class="btn btn-warning" style="margin-bottom: 0px;" id="search-btn"><i class="fa fa-search"></i>Search</button>
                         </div>
                       </div>
@@ -74,10 +74,10 @@
                         <p style="display: none;" id="user-match"></p>
                         <button type="submit" style="display: none;" 
                           id="invite-btn" class="btn btn-outline-warning"
-                          onclick="return confirm('The user has been added as a team member!');"
+                          onclick="return confirm('The researcher has been added as a team member!');"
                           formmethod="post" formaction="/projects/settings/team_members/{{project_uuid}}"><i class="fa fa-paper-plane"></i>Add</button>
                       </div>
-                      <p id="no-match-user" style="display: none;">There are no matching user with this email.</p>
+                      <p id="no-match-user" style="display: none;">There is no researcher with this email.</p>
                       <p id="use-other-user" style="display: none;">You are already added as a team member.</p>
                       <!-- Back/Next Buttons -->
                       <div class="center-buttons">

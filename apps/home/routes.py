@@ -113,7 +113,7 @@ def contact_us(project_uuid, page_name):
     # Send email notification to research team
     research_team_email = ['']  # TODO: Add research team email addresses
     for t in research_team_email:
-        msg = Message("[pJITAI] Help Needed from User",
+        msg = Message("[pJITAI] Help Needed from Researcher",
                             recipients=[t])
         email_msg = f"User '{displayname} ({user_email})' requested for help on project '{project_details.get('general_settings').get('project_name')} (id: {project_uuid}) / {page_name} page': " + request.form.get("popup-email-input")
         msg.body = email_msg
