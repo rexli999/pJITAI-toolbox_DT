@@ -45,6 +45,18 @@ def _number(value):
     return x if math.isfinite(x) else None
 
 
+def setting_reader(missing):
+    """need(value, label, url, positive=False, minimum=None): the setting as a number, or
+    None after adding (label, url) to missing when it is blank, not a number or out of range."""
+    def need(value, label, url, positive=False, minimum=None):
+        x = _number(value)
+        if x is None or (positive and x <= 0) or (minimum is not None and x < minimum):
+            missing.append((label, url))
+            return None
+        return x
+    return need
+
+
 def tailoring_covariates(project_details):
     """Tailoring covariates in creation order: the table's column order."""
     covs = project_details.get("covariates") or {}
@@ -65,13 +77,7 @@ def read_prior(project_details, project_uuid=""):
     mte_url = f"/model/settings/main_treatment_effect/{project_uuid}"
     inter_url = f"/covariates/settings/covariate_interaction_effect/{project_uuid}"
     error_url = f"/model/settings/main_error/{project_uuid}"
-
-    def need(value, label, url, positive=False, minimum=None):
-        x = _number(value)
-        if x is None or (positive and x <= 0) or (minimum is not None and x < minimum):
-            missing.append((label, url))
-            return None
-        return x
+    need = setting_reader(missing)
 
     mu = [need(model.get("treatment_prior_mean"), "Main Treatment Effect: prior mean", mte_url)]
     sd = [need(model.get("treatment_prior_standard_deviation"),
@@ -161,4 +167,18 @@ def build_cost_table(project_details, project_uuid="", cost=None):
     return {"vars": [c.get("covariate_name", "") for c in tailoring], "rows": rows,
             "decision_points_n": n, "decision_points_period": period,
             "nu": prior["nu"], "lower": prior["lower"], "upper": prior["upper"],
-            "missing": prior["missing"]}
+            "missing": prior["missing"], "missing_pages": group_missing(prior["missing"])}
+
+
+def group_missing(missing):
+    """Group (label, url) pairs by settings page, so each page is linked once.
+
+    Labels read "Page: setting"; returns [{"page", "url", "settings"}] in first-seen order.
+    """
+    pages = {}
+    for label, url in missing:
+        page, _, setting = label.partition(": ")
+        entry = pages.setdefault(url, {"page": page, "url": url, "settings": []})
+        if setting:
+            entry["settings"].append(setting)
+    return list(pages.values())

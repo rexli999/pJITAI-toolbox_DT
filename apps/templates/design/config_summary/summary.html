@@ -6,6 +6,7 @@
 {% block stylesheets %}
 <link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/readonly_summary.css">
 <link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/cost_table.css">
+<link rel="stylesheet" href="{{ config.ASSETS_ROOT }}/css/prior_influence.css">
 <style>
     .cs-summary-body { margin-top: 1rem; }
 </style>
@@ -69,11 +70,19 @@
                                             <div class="card-header">
                                                 <h5>Initial Delivery Probability of Intervention Option A</h5>
                                                 <div class="rightsidebluetextbox" style="margin-top:0px;">
-                                                    <p class="mb-0">
+                                                    <p>
                                                         Based on the settings above, the table shows the initial probability of delivering
                                                         Intervention Option A{% if intervention_option_a %} (<b>{{ intervention_option_a }}</b>){% endif %}
                                                         for each combination of tailoring variable values, before any data are collected from the participant.
                                                     </p>
+                                                    <p class="cost-questions-intro">As you review the table, consider the following questions:</p>
+                                                    <ul class="cost-questions">
+                                                        <li>Before any participant-specific data are collected, do these probabilities match how often you
+                                                            expect Intervention Option A to be beneficial in each context?</li>
+                                                        <li>Is the expected frequency of intervention delivery acceptable in terms of participant burden, while
+                                                            still providing sufficient opportunities for the algorithm to learn about the effectiveness of both
+                                                            intervention options?</li>
+                                                    </ul>
                                                 </div>
 
                                                 {% include 'includes/cost_table.html' %}
@@ -87,6 +96,17 @@
                                                     <span id="configuration_note_high_bound">{{settings.get("intervention_probability_upper_bound")|float}}</span>
                                                     given the lower and upper bounds you set to the probability of sending Intervention Option A.
                                                 </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h5>Relative Influence of Prior Knowledge and Accumulated Data</h5>
+                                                {% include 'includes/prior_influence.html' %}
 
                                                 <div class="center-buttons">
                                                     <a href="/model/settings/summary/{{project_uuid}}"

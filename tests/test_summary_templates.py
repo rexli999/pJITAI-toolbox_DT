@@ -1,12 +1,14 @@
 """Render checks for the pieces shared by the summary pages and the Configuration Summary:
 includes/settings_summaries.html (the settings summaries) and includes/cost_table.html
-(the delivery-probability table, locked at the saved cost on the Configuration Summary).
+(the delivery-probability table, locked at the saved cost on the Configuration Summary),
+and includes/prior_influence.html (the prior-influence panels on the Configuration Summary).
 """
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
 from apps.home.delivery_probability import build_cost_table
+from apps.home.prior_influence import build_prior_influence
 
 TEMPLATES = Path(__file__).resolve().parent.parent / "apps" / "templates"
 env = Environment(loader=FileSystemLoader(str(TEMPLATES)))
@@ -19,9 +21,11 @@ COVS = {
           "main_effect_prior_mean": "0.05", "main_effect_prior_standard_deviation": "0.3",
           "interaction_coefficient_prior_mean": "0.1",
           "interaction_coefficient_prior_standard_deviation": "0.2"},
-    "b": {"covariate_name": "Prev steps", "tailoring_variable": "no", "created_on": "2026-01-02"},
+    "b": {"covariate_name": "Prev steps", "tailoring_variable": "no", "created_on": "2026-01-02",
+          "main_effect_prior_mean": "0", "main_effect_prior_standard_deviation": "1"},
 }
-MODEL = {"treatment_prior_mean": "0.2", "treatment_prior_standard_deviation": "0.5",
+MODEL = {"intercept_prior_mean": "0", "intercept_prior_standard_deviation": "1",
+         "treatment_prior_mean": "0.2", "treatment_prior_standard_deviation": "0.5",
          "error_scale": "1.5", "error_degree_of_freedom": "5", "intervention_cost": "0.2"}
 INTERVENTION = {"intervention_option_a": "Walking nudge", "intervention_option_b": "No nudge",
                 "intervention_probability_lower_bound": "0.1",
@@ -84,6 +88,53 @@ def test_table_shows_probabilities_at_the_given_cost():
 def test_missing_settings_are_linked():
     project = {"covariates": {}, "model_settings": {}, "intervention_settings": {}}
     html, _ = table_html(project, None)
-    assert "Delivery probabilities need these settings first" in html
-    assert "/model/settings/main_error/u1" in html
+    assert "The following settings are missing. Click on them to edit" in html
+    # One link per settings page, even when several of its settings are missing
+    assert html.count('href="/model/settings/main_error/u1"') == 1
+    assert html.count('href="/model/settings/main_treatment_effect/u1"') == 1
+    assert "Main Treatment Effect</a>: prior mean, standard deviation" in html
 
+
+
+def influence_html(project):
+    pi = build_prior_influence(project, "u1")
+    html = render("{% include 'includes/prior_influence.html' %}", prior_influence=pi,
+                  project_uuid="u1", config={"ASSETS_ROOT": "/static/assets"})
+    return html, pi
+
+
+def test_prior_influence_panels_render():
+    project = {"covariates": COVS, "model_settings": MODEL, "intervention_settings": INTERVENTION}
+    html, pi = influence_html(project)
+    assert not pi["missing"]
+    for key in ("alpha", "beta", "error"):
+        assert f'data-panel="{key}"' in html
+    # One shared x-axis label; each panel gets the same y-axis label
+    assert html.count('data-xlabel="Accumulated observations"') == 1
+    assert 'data-ylabel="Prior mean weight"' in html
+    assert 'id="pi-data"' in html and "/static/assets/js/prior_influence.js" in html
+    # Review questions in the guidance box
+    assert "As you review the plots, consider the following questions:" in html
+    assert html.count('<li>', html.index('class="pi-questions"')) >= 3
+    # One plain-language note under the plots: an approximation, not results; what counts are
+    assert "<b>Note</b>: These curves are an approximation" in html
+    assert "not results from your study" in html
+    assert "Counts refer to accumulated" in html
+
+
+def test_prior_influence_json_is_safe_in_a_script_tag():
+    covs = {"x": dict(COVS["a"], covariate_name="</script><b>x</b>")}
+    project = {"covariates": covs, "model_settings": MODEL, "intervention_settings": INTERVENTION}
+    html, _ = influence_html(project)
+    data = html.split('id="pi-data">')[1].split("</script>")[0]
+    assert "<" not in data  # tojson escapes <, so a covariate name cannot close the tag
+
+
+def test_prior_influence_missing_settings_are_linked():
+    project = {"covariates": {}, "model_settings": {}, "intervention_settings": {}}
+    html, _ = influence_html(project)
+    assert "The following settings are missing. Click on them to edit" in html
+    assert html.count('href="/model/settings/main_error/u1"') == 1
+    assert 'href="/model/settings/intercept/u1"' in html
+    assert 'id="pi-data"' not in html and "prior_influence.js" not in html
+    assert "These curves are an approximation" not in html  # no curves, so no note about them

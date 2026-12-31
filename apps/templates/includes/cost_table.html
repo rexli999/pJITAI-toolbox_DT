@@ -38,10 +38,10 @@
     </div>
     <div class="cost-table-note">
         {% if cost_table.missing %}
-        Delivery probabilities need these settings first:
+        The following setting{{ "s are" if cost_table.missing | length > 1 else " is" }} missing. Click on them to edit:
         <ul>
-            {% for label, url in cost_table.missing %}
-            <li><a href="{{ url }}">{{ label }}</a></li>
+            {% for page in cost_table.missing_pages %}
+            <li><a href="{{ page.url }}">{{ page.page }}</a>{% if page.settings %}: {{ page.settings | join(", ") }}{% endif %}</li>
             {% endfor %}
         </ul>
         {% else %}

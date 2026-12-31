@@ -45,6 +45,7 @@ from apps.home.helper import get_project_details, update_general_settings, updat
     update_general_settings_team_members, delete_general_settings_team_members, add_project_logs, \
     validate_standardized_range
 from apps.home.delivery_probability import build_cost_table
+from apps.home.prior_influence import build_prior_influence
 from apps.api.models import Comment
 from apps.api.sql_helper import get_comments, get_all_comments
 
@@ -808,8 +809,9 @@ def configuration_summary(config_type, project_uuid):
     # Add menu
     add_menu(user_id, project_uuid, request.path)
     if config_type == "summary":
-        # The three settings summaries (collapsible cards) and the delivery-probability
-        # table at the saved intervention cost, as on the Intervention Cost page.
+        # The three settings summaries (collapsible cards), the delivery-probability
+        # table at the saved intervention cost, as on the Intervention Cost page, and the
+        # prior-influence curves (apps/home/prior_influence.py).
         general_settings = project_details.get("general_settings") or {}
         intervention_settings = project_details.get("intervention_settings") or {}
         model_settings = project_details.get("model_settings") or {}
@@ -822,6 +824,7 @@ def configuration_summary(config_type, project_uuid):
                                this_user=current_user.email, intervention_settings=intervention_settings,
                                model_settings=model_settings, all_covariates=all_covariates,
                                cost_table=build_cost_table(project_details, project_uuid, intervention_cost),
+                               prior_influence=build_prior_influence(project_details, project_uuid),
                                all_menus=all_menus, menu_number=16, modified_on=modified_on, project_uuid=project_uuid,
                                comments_for_that_page=comments_for_that_page, all_comments=all_comments, user=user, page_name=page_name, full_url=full_url)
     elif config_type == "final":

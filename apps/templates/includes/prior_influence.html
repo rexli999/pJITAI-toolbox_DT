@@ -1,0 +1,84 @@
+{#- Relative influence of the prior mean vs accumulated data, three linked panels (α, β, σ²).
+    Needs prior_influence (build_prior_influence() in apps/home/prior_influence.py) and project_uuid;
+    link {{ config.ASSETS_ROOT }}/css/prior_influence.css in the stylesheets block.
+    The panels are drawn by js/prior_influence.js from the JSON below;
+    nothing here sends a request or changes the algorithm. -#}
+{% set pi = prior_influence %}
+<div class="pi-section" id="pi-root" data-xlabel="Accumulated observations" data-ylabel="Prior mean weight">
+    <div class="rightsidebluetextbox pi-guidance" style="margin-top:0px;">
+        <p>
+            These plots illustrate how your prior specifications regulate the relative influence of prior knowledge
+            and accumulating participant-specific data when updating the model parameters. Initially, the prior mean
+            receives all the weight. As more information accumulates, the weight on the prior decreases.
+        </p>
+        <p>
+            A slower decline indicates greater emphasis on prior knowledge; a faster decline indicates greater
+            responsiveness to accumulating evidence. The dashed 50% line marks equal weighting of the prior mean and
+            the data-derived estimate; a dot marks where each curve crosses it.
+        </p>
+        <p class="pi-questions-intro">As you review the plots, consider the following questions:</p>
+        <ul class="pi-questions">
+            <li>Given the duration of your planned study, will the algorithm have sufficient opportunity to learn from
+                participant-specific data?</li>
+            <li>Does how long the algorithm relies on prior knowledge for each model parameter reflect how confident
+                you are in your initial estimate?</li>
+            <li>Are there model parameters that you would like the algorithm to update more readily than others, and do
+                the curves reflect these preferences?</li>
+        </ul>
+    </div>
+
+    {% if pi.missing %}
+    <div class="pi-note">
+        The following setting{{ "s are" if pi.missing | length > 1 else " is" }} missing. Click on them to edit:
+        <ul>
+            {% for page in pi.missing_pages %}
+            <li><a href="{{ page.url }}">{{ page.page }}</a>{% if page.settings %}: {{ page.settings | join(", ") }}{% endif %}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% else %}
+    <div class="pi-controls" role="group" aria-label="Observation count shown on all three panels">
+        <label class="pi-control" for="pi-horizon">
+            <span>Show up to</span>
+            <input type="number" id="pi-horizon" class="form-control form-control-sm" min="10" max="100000"
+                   step="10" value="200">
+            <span>observations</span>
+        </label>
+        <label class="pi-control" for="pi-n">
+            <span>Observations, n</span>
+            <input type="number" id="pi-n" class="form-control form-control-sm" min="0" step="any" value="20"
+                   aria-describedby="pi-n-days">
+            <span class="pi-days" id="pi-n-days" aria-live="polite"></span>
+        </label>
+    </div>
+
+    <div class="pi-panels">
+        <figure class="pi-panel" data-panel="alpha">
+            <figcaption class="pi-panel-title">Baseline coefficients (α): intercept and covariate main effects</figcaption>
+            <div class="pi-legend" aria-hidden="true"></div>
+            <div class="pi-plot" role="img" data-label="Prior mean weight of each α coefficient against the number of accumulated observations."></div>
+        </figure>
+        <figure class="pi-panel" data-panel="beta">
+            <figcaption class="pi-panel-title">Treatment coefficients (β): main treatment effect and interactions</figcaption>
+            <div class="pi-legend" aria-hidden="true"></div>
+            <div class="pi-plot" role="img" data-label="Prior mean weight of each β coefficient against the number of accumulated observations."></div>
+        </figure>
+        <figure class="pi-panel" data-panel="error">
+            <figcaption class="pi-panel-title">Error variance (σ²)</figcaption>
+            <div class="pi-legend" aria-hidden="true"></div>
+            <div class="pi-plot" role="img" data-label="Prior mean weight of the error variance against the number of accumulated observations."></div>
+        </figure>
+    </div>
+
+    <div class="pi-note" role="note">
+        <b>Note</b>: These curves are an approximation based on simplifying assumptions, not results from your study
+        or a forecast of it. They show how much weight the prior gets, not how much the estimates will change or
+        whether they will be accurate. A larger prior standard deviation (less confidence in the prior) lets the
+        data take over sooner. Actual rates may differ, depending on participants' state values, how often each
+        intervention option is delivered, and how the variables relate to each other. Counts refer to accumulated
+        observations with a usable proximal outcome, not scheduled decision points.
+    </div>
+    <script type="application/json" id="pi-data">{{ pi | tojson }}</script>
+    <script src="{{ config.ASSETS_ROOT }}/js/prior_influence.js"></script>
+    {% endif %}
+</div>
